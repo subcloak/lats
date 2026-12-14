@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the report."
+title: "LATS: Mutually Attested Transport for Same-Host Communication, and What It Adds over Kernel Peer Checks"
+type: software
+authors:
+  - family-names: Basaniwal
+    given-names: Monish
+    affiliation: Subcloak
+version: "1.0"
+date-released: "2026-12-15"
+license: Apache-2.0
+url: "https://research.subcloak.com/lats/"
+repository-code: "https://github.com/subcloak/lats"
+preferred-citation:
+  type: report
+  title: "LATS: Mutually Attested Transport for Same-Host Communication, and What It Adds over Kernel Peer Checks"
+  authors:
+    - family-names: Basaniwal
+      given-names: Monish
+  institution:
+    name: Subcloak
+  number: "SR-2026-01"
+  year: 2026
+  month: 12
+  url: "https://research.subcloak.com/lats/"

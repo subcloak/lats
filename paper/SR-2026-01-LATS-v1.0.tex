@@ -1,0 +1,719 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.9]{helvet}
+\usepackage{courier}
+\usepackage[margin=0.75in,columnsep=0.3in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={LATS: Mutually Attested Transport for Same-Host Communication, and What It Adds over Kernel Peer Checks},pdfauthor={Monish Basaniwal},pdfsubject={Subcloak Research technical report SR-2026-01, version 1.0},pdfkeywords={local IPC, process authentication, SO_PEERPIDFD, ProVerif, MCP, SPIFFE}}
+\usepackage{textcomp}
+\usepackage{amssymb}
+
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{totalnumber}{6}\setcounter{topnumber}{4}\setcounter{dbltopnumber}{3}
+\setlist{nosep,leftmargin=*}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\us}{\,\textmu s}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\obs}[2]{\mathrm{obs}_{#1}(#2)}
+\newcommand{\self}[1]{\mathrm{self}_{#1}}
+\newcommand{\core}{\mathrm{core}}
+\newcommand{\lvl}[1]{\textsc{#1}}
+
+\definecolor{latsblue}{HTML}{2A78D6}
+\definecolor{latsgrey}{HTML}{B8B8AE}
+\definecolor{latsline}{HTML}{8A8A80}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize\thepage}
+\fancyhead[C]{\footnotesize\color{black!55}Subcloak Research \textperiodcentered\ Technical report SR-2026-01 \textperiodcentered\ Version 1.0}
+
+\title{\Large\bfseries LATS: Mutually Attested Transport for Same-Host Communication,\\ and What It Adds over Kernel Peer Checks}
+\author{Monish Basaniwal\\Subcloak, India\\\small\url{https://research.subcloak.com}}
+\date{Technical report SR-2026-01, version 1.0, 15 December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+Agent tools, model servers and developer utilities often expose powerful functions over same-host channels that do not authenticate the calling process. We specify LATS (Local Attested Transport Security), a handshake in which each endpoint compares its own kernel's observation of the peer process with the peer's self-description and binds both identity records, the full transcript and a hybrid X25519 and ML-KEM-768 exchange into the session keys. We verify it in ProVerif: key secrecy, injective agreement in both directions and absence of unknown-key-share. We then ask what this binding adds over the strongest simple design: mutual kernel checks with allowlists, an ordinary transcript-bound key exchange, and the same encrypted records. On one kernel the answer is little. With both sides pinning their peer, the baseline matched LATS in all 12 differential scenarios and satisfied the same ProVerif properties. Without pins, the baseline admits an unknown-key-share that LATS prevents, but the relay that causes it could act as an honest proxy under either design. Refusing a socket handed to another process, which defeats kernel checks even when they are repeated on every message, comes from the session keys, not from identity binding. Across VM boundaries, the natural extension is equivalent to SPIFFE/SPIRE workload attestation. A Python prototype cost 1.86\,ms on a 2-vCPU x86 virtual machine and 0.93\,ms on a 4-vCPU ARM64 one per connection, 1.76 and 1.95 times TLS~1.3. Across 33 attack scenarios, every outcome matched its prediction, including attacks that succeed against every kernel-check design: script identity taken from \code{argv} can be rewritten, denylist policies are escaped by a detaching process, and the environment can load attacker code into an authenticated process. We distil these results into rules for builders and release the code, models and data.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+
+Transport Layer Security authenticates hosts to each other with certificates. On a single machine that model has little to anchor to: every process of a user can read that user's certificate files, and the question that matters is which process is speaking, running which executable, launched by whom. Few local channels ask that question. The Model Context Protocol (MCP) specification tells implementations on the standard-input transport not to use its authorization flow and to retrieve credentials from the environment instead~\cite{mcpspec}. Ollama documents that its local API requires no authentication~\cite{ollamadocs}. Section~\ref{sec:background} lists eleven incidents in developer and AI tooling in which an endpoint could not tell who was calling.
+
+The operating system can often answer the question. Linux returns a handle to the peer of a Unix socket that cannot be confused with a later process reusing the same ID, through \code{SO\_PEERPIDFD}~\cite{peerpidfd}; macOS returns an audit token~\cite{applefora}; Windows reports only a client process ID~\cite{p0pipe,afunix}. Systems already use these facts in one direction (Section~\ref{sec:related}), and at least one library checks both directions~\cite{localipc}. This leaves a sharper question than ``how should a local endpoint identify its peer'': \emph{what, if anything, does a cryptographic handshake that binds kernel-observed identities into the session add over mutual kernel checks?}
+
+We answer it by building such a handshake, LATS, as carefully as we can, and then comparing it against the strongest simple design we could construct. Throughout, each part is marked \lvl{specified} (described but not built), \lvl{implemented} (in the prototype) or \lvl{evaluated} (measured or tested here); Table~\ref{tab:status} collects them. Our contributions are:
+\begin{itemize}
+\item \textbf{LATS~v1}, a handshake with a complete wire specification: canonical encoding, labelled key schedule, version negotiation, errors and replay (Section~\ref{sec:design}, Appendix~\ref{app:wire}).
+\item \textbf{A ProVerif model} of LATS and of the baseline, with ablations that show which mechanism carries which property (Section~\ref{sec:analysis}).
+\item \textbf{A differential evaluation} against that baseline, which shows that on one kernel LATS refuses exactly the connections the baseline refuses once both sides pin, and an argument for why no single-kernel attack can separate them (Sections~\ref{sec:bstar} and~\ref{sec:adds}).
+\item \textbf{An attack evaluation} of 33 scenarios on two machines, including attacks that succeed against every kernel-check design, LATS included (Section~\ref{sec:attacks}).
+\item \textbf{Rules for builders} of local agent tooling that follow from these results (Section~\ref{sec:guidance}), and the code, models and data behind every number.
+\end{itemize}
+The result is largely negative for LATS as a new primitive and positive for a simpler recipe: kernel peer identity, an allowlist on the executable digest, and session keys established inside the checked process.
+
+%=====================================================================
+\section{Background and motivation}\label{sec:background}
+
+\subsection{The incident record}
+Table~\ref{tab:incidents} lists incidents in which an endpoint reachable from the same host, or from a browser on it, could not establish who was calling or trusted a spoofable claim. \textbf{Selection.} This is a convenience sample assembled from web searches of vendor advisories, CVE records and security news covering 2019 to December 2026, restricted to developer and AI tooling plus one Windows mechanism; we kept items with a CVE or a public technical write-up. It is not exhaustive and should not be read as a rate. A separate review of 133 security issues published in AI coding agents since June 2025 counts 13 in the class ``unauthenticated local server''~\cite{bluebear}.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Incidents in which a same-host or loopback-reachable endpoint could not establish who was calling, newest first. Path: B, a web page in the user's browser; L, another local process; R, a remote host (the service was network-exposed). The last column says whether LATS would apply as designed; in every case the \lvl{implemented} prototype would not, because it covers Unix sockets only and these services speak HTTP or WebSocket over TCP.}\label{tab:incidents}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{1.3cm} L c >{\raggedright\arraybackslash}p{4.3cm} l@{}}
+\toprule
+Date & Product & Identifier & Severity & Mechanism & Path & Would LATS apply? & Ref.\\
+\midrule
+Aug 2026 & NemoClaw with Ollama & CVE-2026-65105 & CVSS 8.1 & DNS rebinding reaches the local Ollama server; model-template poisoning & B & Partly: the caller would be identified as the browser, given the loopback-TCP backend (\lvl{specified}) and a policy that refuses browsers & \cite{csanemo}\\
+May 2026 & Ollama & CVE-2026-7482 & CVSS 9.1 & Unauthenticated heap out-of-bounds read; 175,108 publicly reachable hosts counted separately & R, L & No for remote exposure; for local callers it only narrows who can reach the bug & \cite{thnollama,sentinel}\\
+Jan 2026 & OpenCode & CVE-2026-22812 & CVSS 8.8 & Local HTTP server with permissive CORS runs shell commands & B, L & Partly: browsers as above; other local processes only if policy allowlists specific clients & \cite{bluebear}\\
+Dec 2025 & MCP Python SDK & CVE-2025-66416 & CVSS 7.6 & DNS-rebinding protection off by default & B & Partly, as for NemoClaw & \cite{redhat}\\
+Nov 2025 & Ray dashboard & CVE-2025-62593 & CVSS 9.4 (v4) & Job API reached by DNS rebinding; exploited in the wild (CISA KEV, Aug 2026) & B & Partly, as for NemoClaw & \cite{csaray}\\
+Nov 2025 & Ray (ShadowRay 2.0) & CVE-2023-48022 & CVSS 9.8 & Botnet across more than 230,000 exposed servers; vendor disputes the CVE & R & No: remote exposure & \cite{shadowray}\\
+Jun--Sep 2025 & Docker Engine API & Campaigns & n/a & Exposed daemon API starts containers that mount the host & R & No: remote exposure & \cite{akamai}\\
+Jun 2025 & Claude Code IDE extensions & CVE-2025-52882 & CVSS 8.8 (v4) & Local WebSocket server accepted any origin & B & Partly, as for NemoClaw & \cite{ghsa}\\
+Jun 2025 & MCP Inspector & CVE-2025-49596 & CVSS 9.4 (v4) & Web page reaches the local proxy through 0.0.0.0 and CSRF & B & Partly, as for NemoClaw & \cite{tenable}\\
+Aug 2024 & Chrome, Firefox, Safari & ``0.0.0.0 Day'' & n/a & Public sites could send requests to localhost services & B & Partly, for services that adopt LATS & \cite{oligo}\\
+2019--2020 & Windows named pipes & Research; CVE-2020-8207 & n/a & Spoofable client PID, used for SYSTEM code execution & L & No: on Windows LATS has only a PID and inherits the weakness & \cite{p0pipe,ptp}\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The table shows where LATS fits and where it does not. Remote exposure (three rows) is outside its scope entirely. Most of the remaining rows are browsers reaching loopback HTTP; a kernel-level identity would name the browser process as the caller, but stopping it needs a backend for loopback TCP and a policy, and browser vendors already gate such requests~\cite{chromelna}. The case LATS is designed for, a malicious local process or install hook reaching a local agent endpoint, appears in the table only alongside browser access (OpenCode). We therefore present LATS as a mechanism for that case, not as a fix for the incidents listed.
+
+\subsection{What the operating system can prove}
+Table~\ref{tab:primitives} summarises the peer-identity primitives on each platform.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Peer-identity primitives by platform.}\label{tab:primitives}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.0cm} L L L L@{}}
+\toprule
+Platform & Peer handle & Code identity & Integrity evidence & Caveats\\
+\midrule
+Linux 6.5+ & \code{SO\_PEERPIDFD} returns a pidfd for the process that called \code{connect()}; D-Bus uses it~\cite{peerpidfd} & Executable through \code{/proc/<pid>/exe}; for interpreters only \code{argv}, which the process can rewrite~\cite{mitrearg} & fs-verity or IMA; IPE (6.12+) can restrict execution to integrity-protected storage~\cite{ipe} & The pidfd follows the process across \code{exec}; passing the socket to another process does not change the recorded peer (Section~\ref{sec:attacks}); fdinfo shows PID 0 outside the reader's PID namespace~\cite{pidfs}\\
+macOS & \code{LOCAL\_PEERTOKEN} returns the audit token, with a PID version that changes on \code{exec}~\cite{applefora} & Signing identifier and team ID & Code signature, notarisation & Scripts carry the interpreter's signature. Not built or tested here\\
+Windows 10 1803+ & Only a PID: \code{GetNamedPipe\-Client\-ProcessId}, or \code{SIO\_AF\_UNIX\_\-GETPEERPID} for \code{AF\_UNIX}~\cite{afunix,wine} & Image path & Authenticode & PIDs are reused, and the named-pipe client PID was shown spoofable~\cite{p0pipe,ptp}\\
+FreeBSD and others & No \code{SO\_PEERPIDFD} equivalent~\cite{freebsd} & Path via procfs or sysctl & Varies & Lowest assurance\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{The runtime gap}
+The Node.js \code{net} module documents no API for a Unix-socket or named-pipe peer's credentials~\cite{nodedocs}. CPython's \code{socket} module does not export \code{SO\_PEERPIDFD} (we checked 3.10 to 3.13; the prototype hard-codes option 77). Rust's \code{UnixStream::peer\_cred()} is nightly-only~\cite{rustdocs}. Go's \code{syscall} package reads \code{SO\_PEERCRED}, which yields a PID, not a pidfd~\cite{goissue}.
+
+%=====================================================================
+\section{Threat model, definitions and goals}\label{sec:threat}
+
+\paragraph{System model.} Two processes, a client $C$ and a server $S$, communicate over a byte stream on one host. The \lvl{implemented} transport is a Linux Unix domain socket; pipes, loopback TCP, Windows named pipes and channels that cross a VM boundary are \lvl{specified} only.
+
+\paragraph{Adversary.} The adversary controls any number of other processes on the host, possibly under the same user as $C$ or $S$. It can bind socket paths before the legitimate server, relay and rewrite bytes between sockets it holds, choose its own executable, arguments, environment and parent, and rewrite its own \code{argv}. It cannot subvert the kernel, cannot read or write the memory of $C$ or $S$, and cannot break X25519, ML-KEM-768, SHA-256, HMAC or ChaCha20-Poly1305. Whether the memory assumption holds against a same-user adversary depends on the platform (Table~\ref{tab:adversary}).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Can a same-user adversary reach a trusted process's memory? Where it can, LATS gives no guarantee against that adversary.}\label{tab:adversary}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm} L@{}}
+\toprule
+Platform setting & Same-user attach to $C$ or $S$\\
+\midrule
+Linux, Yama \code{ptrace\_scope}=0 or Yama absent & Yes, to any dumpable process of the same user~\cite{yama}\\
+Linux, \code{ptrace\_scope}=1 & Only to its own descendants or a process that declared it as tracer~\cite{yama}\\
+Linux, \code{ptrace\_scope}=2 / 3 & Only with \code{CAP\_SYS\_PTRACE} / never~\cite{yama}\\
+macOS, hardened runtime & Denied for processes without \code{get-task-allow}, even to a declared debugger~\cite{applehr}; required for notarisation. Not tested here\\
+Windows & Yes by default: a process's default DACL gives its user full access~\cite{chendacl}, unless protected or at a higher integrity level. Not tested here\\
+\midrule
+Test machines & Cloud x86: no Yama; ARM64 VM: \code{ptrace\_scope}=1 (Table~\ref{tab:machines})\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Definitions.} An \emph{identity record} describes one running process: process ID, start time, user ID, executable path and the SHA-256 digest of the executable the kernel has mapped, and for interpreters a script path and digest taken from \code{argv}. Its \emph{core} is those seven fields; the ancestor chain and other fields feed policy only. A process ID with a start time names a \emph{process instance}. The \emph{adjacent peer} of an endpoint is the process its kernel reports as holding the other end of the connection. A \emph{relay} holds ends of two connections and moves data between them; it is \emph{concealing} if it tries to make each side believe it is adjacent to the other, and \emph{honest} if it runs separate sessions under its own identity. \emph{Agreement} for the server: whenever $S$ completes a session naming client record $c$, a process with record $c$ completed the same session naming $S$, with the same keys. \emph{Agreement} for the client is defined on the first transcript hash (Section~\ref{sec:design}). An \emph{unknown-key-share} occurs when two honest parties hold the same key while at least one names a third party as its peer.
+
+\paragraph{Goals.}
+\begin{itemize}
+\item[\textbf{G1}] \textbf{Process-instance and executable authentication.} When $C$ completes, its kernel reported, at observation time, that the adjacent peer has the core record $S$ claimed; symmetrically for $S$. This authenticates a process instance and the executable it mapped. It does \emph{not} authenticate which script an interpreter runs, nor code loaded later.
+\item[\textbf{G2}] \textbf{No concealed relays.} A relay cannot make either side complete a session that names the other.
+\item[\textbf{G3}] \textbf{Key secrecy and agreement.} Session keys are secret to $C$ and $S$, and both hold the same keys only when each names the other.
+\item[\textbf{G4}] \textbf{Authenticated grant.} The grant chosen by $S$'s policy reaches $C$ unmodified. Enforcing it is the application's job.
+\item[\textbf{G5}] \textbf{Post-quantum confidentiality}, provided ML-KEM-768 holds.
+\end{itemize}
+
+\paragraph{Non-goals.} A compromised trusted endpoint, a malicious kernel, root, and correct-but-harmful content from an authenticated peer.
+
+\paragraph{Kinds of relay.} ``Relay resistance'' means different things for different intermediaries, so we separate them (Table~\ref{tab:relays}). Two are not attacks. A trusted endpoint that hands its own session keys to another process is delegating; no protocol, TLS included, prevents a party from sharing its own keys, and LATS does not claim to. A relay that both sides' policies admit is, by those policies, a legitimate peer.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Kinds of intermediary and the outcome under LATS and under the strongest baseline B* (Section~\ref{sec:bstar}).}\label{tab:relays}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm} L L@{}}
+\toprule
+Intermediary & LATS & B* (kernel checks + key exchange)\\
+\midrule
+Forwards bytes unchanged & Refused & Refused with pins; without, accepted with an unknown-key-share\\
+Rewrites messages to hide & Refused (Finished fails) & No identity messages to rewrite; as above\\
+Terminates two sessions as itself (honest proxy) & Refused with pins; without, accepted and named & Same\\
+Endpoint hands its keys to another process (delegation) & Not prevented without per-message re-check & Same\\
+Admitted by both policies & Accepted by design & Same\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Deployment model.} LATS is meant to run once per long-lived session, such as an MCP stdio or HTTP session, with application messages carried in its records. A handshake per request would add 0.9 to 1.9\,ms per call in this prototype (Section~\ref{sec:latency}); tools that reconnect often should keep connections open. Version~1 has no resumption.
+
+%=====================================================================
+\section{Design}\label{sec:design}
+
+The idea is \textbf{cross-observation}. Each endpoint states what it is (a self-description), asks its own kernel what the peer is (an observation), and continues only if they match; the session keys then depend on both records. Section~\ref{sec:analysis} shows that the per-side comparison and the transcript binding do the security work; the echo of each observation back to the peer, which v0 also checked, is redundant for G1 to G3 but gives both sides an agreed, auditable record of the session.
+
+\paragraph{Assurance tiers (\lvl{specified}).} T0: user only. T1: a race-free process handle plus executable digest (the prototype's tier). T2: T1 plus a verified signature or kernel integrity measurement. T3: T2 plus a hardware-attested host.
+
+\subsection{The v1 handshake}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  actor/.style={draw=latsline,rounded corners=3pt,minimum width=2.9cm,minimum height=0.75cm,font=\small\bfseries},
+  life/.style={draw=latsline!70,dashed},
+  msg/.style={-{Latex[length=2mm]},draw=latsline,thick},
+  ret/.style={-{Latex[length=2mm]},draw=latsline,dashed},
+  check/.style={draw=latsline,fill=black!6,rounded corners=3pt,align=center,inner sep=5pt},
+  x=1cm,y=1cm]
+\def\xK{0}\def\xC{4}\def\xS{9}\def\xT{13}
+\node[actor] (k1) at (\xK,0) {Client's kernel};
+\node[actor] (c)  at (\xC,0) {Client $C$};
+\node[actor] (s)  at (\xS,0) {Server $S$};
+\node[actor] (k2) at (\xT,0) {Server's kernel};
+\foreach \x in {\xK,\xC,\xS,\xT} \draw[life] (\x,-0.4) -- (\x,-11.9);
+\draw[msg] (\xC,-1.0) -- node[above]{\textbf{1 $\cdot$ ClientHello}} node[below,font=\footnotesize]{versions, $\self{C}$, key shares, wanted grant} (\xS,-1.0);
+\draw[msg] (\xS,-2.2) -- node[above,font=\footnotesize]{2 $\cdot$ who holds this socket?} (\xT,-2.2);
+\draw[ret] (\xT,-2.9) -- node[above,font=\footnotesize]{$\obs{S}{C}$} (\xS,-2.9);
+\node[check] at (\xS,-3.9) {\textbf{3 $\cdot$ $\core(\obs{S}{C})=\core(\self{C})$?}\\[-1pt]{\footnotesize then policy picks the grant}};
+\draw[msg] (\xS,-5.1) -- node[above]{\textbf{4 $\cdot$ ServerHello, Finished$_S$ over $H_1$}} node[below,font=\footnotesize]{$v$, $\self{S}$, $\obs{S}{C}$, grant, key shares} (\xC,-5.1);
+\draw[msg] (\xC,-6.3) -- node[above,font=\footnotesize]{5 $\cdot$ who holds this socket?} (\xK,-6.3);
+\draw[ret] (\xK,-7.0) -- node[above,font=\footnotesize]{$\obs{C}{S}$} (\xC,-7.0);
+\node[check] at (\xC,-8.1) {\textbf{6 $\cdot$ Finished$_S$, $\core(\obs{C}{S})=\core(\self{S})$}\\[-1pt]{\footnotesize client policy; echo check $\obs{S}{C}=\self{C}$}};
+\draw[msg] (\xC,-9.3) -- node[above]{\textbf{7 $\cdot$ ClientFinished}} node[below,font=\footnotesize]{$\obs{C}{S}$, Finished$_C$ over $H_2$} (\xS,-9.3);
+\node[check] at (\xS,-10.7) {\textbf{8 $\cdot$ Finished$_C$; echo check}\\[-1pt]{\footnotesize re-observe $C$; keys over $H_3$}};
+\node[draw=latsblue,thick,fill=latsblue!8,rounded corners=4pt,align=center,inner sep=6pt] at (6.5,-12.6)
+ {\textbf{Directional keys derived over the full transcript $H_3$}\\{\footnotesize HKDF over X25519 $\|$ ML-KEM-768 secrets; ChaCha20-Poly1305 records}};
+\end{tikzpicture}
+\caption{The LATS v1 handshake (\lvl{implemented}). Step 8's re-observation and the record layer are new in v1.}\label{fig:handshake}
+\end{figure*}
+
+Writing $\self{X}$ for $X$'s self-description and $\obs{X}{Y}$ for $X$'s kernel observation of $Y$ (Figure~\ref{fig:handshake}):
+\begin{enumerate}
+\item $C\to S$: \textbf{ClientHello} (CH) $=$ (supported versions, $\mathit{nonce}_C$, X25519 share, ML-KEM-768 encapsulation key, $\self{C}$, wanted grant).
+\item $S$ obtains $\obs{S}{C}$ and aborts with an alert unless $\core(\obs{S}{C})=\core(\self{C})$.
+\item $S$'s policy, applied to $\obs{S}{C}$, chooses the grant or refuses.
+\item $S\to C$: \textbf{ServerHello} (SH) $=$ (chosen version $v$, $\mathit{nonce}_S$, X25519 share, ML-KEM ciphertext, $\self{S}$, $\obs{S}{C}$, grant) and $\mathrm{Finished}_S$.
+\item $C$ obtains $\obs{C}{S}$.
+\item $C$ aborts unless $v$ is the highest common version, $\mathrm{Finished}_S$ verifies, $\core(\obs{C}{S})=\core(\self{S})$, $\core(\obs{S}{C})=\core(\self{C})$, and $C$'s policy (for example a pin of the server's executable or script) accepts $\obs{C}{S}$.
+\item $C\to S$: \textbf{ClientFinished} (CF) $=$ ($\obs{C}{S}$, $\mathrm{Finished}_C$).
+\item $S$ aborts unless $\core(\obs{C}{S})=\core(\self{S})$ and $\mathrm{Finished}_C$ verifies, then observes $C$ again and aborts if its core changed.
+\end{enumerate}
+
+\subsection{Key schedule (\lvl{implemented})}
+With $\mathrm{th}(\cdot)$ the SHA-256 of length-prefixed parts and $\mathrm{SH}^-$ the ServerHello without its Finished field:
+\begin{align*}
+prk &= \mathrm{HMAC}(\texttt{"lats-v1"},\ \mathrm{X25519}\,\|\,\mathrm{ML\text{-}KEM})\\
+E(\ell,h) &= \mathrm{HKDF\text{-}Expand}(prk,\ \ell\,\|\,\texttt{0x00}\,\|\,h,\ 32)\\
+H_1 &= \mathrm{th}(\mathrm{CH},\ \mathrm{SH}^-)\\
+\mathrm{Finished}_S &= \mathrm{HMAC}(E(\texttt{"lats-v1 s finished"},H_1),\\&\qquad H_1)\\
+H_2 &= \mathrm{th}(\mathrm{CH},\ \mathrm{SH}^-,\ \mathrm{Finished}_S,\ \mathrm{CF}^-)\\
+\mathrm{Finished}_C &= \mathrm{HMAC}(E(\texttt{"lats-v1 c finished"},H_1),\\&\qquad H_2)\\
+H_3 &= \mathrm{th}(H_2,\ \mathrm{Finished}_C)\\
+k_{c2s} &= E(\texttt{"lats-v1 c2s"},H_3)\\
+k_{s2c} &= E(\texttt{"lats-v1 s2c"},H_3)
+\end{align*}
+Every transmitted byte, including both observations, enters $H_3$, so the application keys depend on the whole handshake; in v0 they depended on $H_1$ only. The combiner concatenates the two secrets before extraction, as in RFC~9954~\cite{rfc9954}; it puts X25519 first, whereas the X25519MLKEM768 group of RFC~10024~\cite{rfc10024} puts ML-KEM first. Application data travels in ChaCha20-Poly1305 records~\cite{rfc8439} with a 64-bit counter nonce per direction. Appendix~\ref{app:wire} gives the encoding, version rules, alerts and replay behaviour.
+
+\subsection{Grants and policy}
+A grant names operations the server will honour, such as \code{mcp.tools:read}. LATS authenticates the grant (G4); it does not enforce it. A capability language, issuers and attenuation by the client are \lvl{specified} only, for example in a sandboxed expression language such as CEL~\cite{cel}. The prototype's policies are Python functions: a \emph{denylist} policy (same user, no \code{node\_modules} in the ancestor chain) and an \emph{allowlist} policy (same user, exactly this launcher script with this digest). Clients may pin the server's script and digest.
+
+\subsection{Other transports and witnesses (\lvl{specified})}
+On stdio, the parent holds the child's handle from spawn. On loopback TCP the peer is found through the kernel's socket tables, at a lower tier. On Windows only a PID is available, so Windows peers sit below T1. Where the peer runs in another operating-system instance on the same host, a witness process there would sign the observation with a key whose host carries hardware attestation. None of this is built.
+
+%=====================================================================
+\section{Analysis}\label{sec:analysis}
+
+\subsection{Formal model}\label{sec:proverif}
+We modelled the v1 handshake in ProVerif 2.05~\cite{proverif}, with an unbounded number of sessions. The model (Appendix~\ref{app:artefacts}) has one honest client identity $C$, one honest server identity $S$ and an adversary identity $E$:
+\begin{itemize}
+\item \textbf{Kernel.} Each connection is a pair of private channels and a kernel table entry (connection, connector, acceptor). Only the two endpoints receive the channels, so a third party cannot inject into a socket it does not hold. Every message is also copied to the public channel, so the adversary reads all handshake traffic. Observation is a lookup in the table.
+\item \textbf{Adversary.} It can connect to any acceptor as $E$, steer an honest client to connect to $E$ (a relay or an impostor), and run any number of sessions in either role under $E$.
+\item \textbf{Cryptography.} Symbolic Diffie--Hellman with commutative exponentiation, a KEM given by a decapsulation equation, and HKDF, HMAC and SHA-256 as free functions.
+\end{itemize}
+\textbf{Abstractions.} An identity is an atomic name, so the model cannot express \code{exec}, socket handoff or \code{argv} rewriting; those are tested in Section~\ref{sec:attacks}. The model has one protocol version, a constant grant, no record layer, and observations that never fail. A first version of the model contained a process-calculus error that stopped every honest client after its first step, so every security query held vacuously; reachability queries Q6 and Q7 caught this, and all results below are from the corrected model.
+
+\textbf{Queries.} Q1, Q2: the session key is secret whenever the client names $S$ (Q1) or the server names $C$ (Q2). Q3: server-side injective agreement on (client, server, key). Q4: client-side injective agreement on (client, server, $H_1$). Q5: if $S$ and $C$ hold the same key, $S$ names $C$ and $C$ names $S$ (no unknown-key-share). Q6, Q7: the honest run is reachable.
+
+\textbf{Baseline models.} We also modelled B*, the baseline of Section~\ref{sec:bstar}: each side observes its peer through the kernel, and the two run an anonymous key exchange with the same transcript-bound Finished messages and key schedule, but no identity claims or observations appear in any message. We checked B* with and without pins (each side continues only if its observation names the expected peer) and LATS with the same pins.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{ProVerif results. \checkmark: proved; $\times$: attack found; reach.: the honest run is reachable, as intended. Each run took under 2\,s.}\label{tab:proverif}
+\begin{tabularx}{\columnwidth}{@{}L c c c c c c@{}}
+\toprule
+Variant & Q1 & Q2 & Q3 & Q4 & Q5 & Q6, Q7\\
+\midrule
+LATS v1, no pins & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & reach.\\
+LATS, no echo checks & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & reach.\\
+LATS, keys over $H_1$ (as v0) & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & reach.\\
+LATS, Finished and keys over key shares only & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ & reach.\\
+LATS, no observation & $\times$ & $\times$ & $\times$ & $\times$ & \checkmark & reach.\\
+LATS v1, both sides pin & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & reach.\\
+\midrule
+B*, no pins & \checkmark & \checkmark & \checkmark & \checkmark & $\times$ & reach.\\
+B*, both sides pin & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & reach.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Results} (Table~\ref{tab:proverif}). The full model satisfies all five properties. Removing the echo checks changes nothing: each side's comparison of its own observation with the peer's claim, together with the Finished messages, already gives agreement. Deriving keys over $H_1$ only, as v0 did, also changes nothing here, because the server still verifies $\mathrm{Finished}_C$ over $H_2$. Restricting Finished and keys to the key shares breaks Q5: in ProVerif's trace a relay $E$ accepts $C$'s connection, presents itself to $S$ with $C$'s key shares, rewrites the ServerHello so that $C$'s checks pass, and rewrites the ClientFinished, so both honest parties hold one key while each names $E$. Removing observation breaks secrecy and agreement. The baseline rows matter most. Without pins, B* has the same unknown-key-share as the unbound LATS variant; with pins, B* satisfies every property LATS does. In this model, identity binding is necessary only when policies admit a third party.
+
+\textbf{What the model is.} These are symbolic results under ideal cryptography. They say nothing about the computational security of the concrete X25519 and ML-KEM-768 combiner, which rests on RFC~9954's analysis~\cite{rfc9954} and FIPS~203~\cite{fips203}, nor about the implementation. Identity is an atomic name, so the model cannot express \code{exec}, socket handoff, PID reuse or \code{argv} rewriting; it has one protocol version, a constant grant, no record layer, and observations that never fail. Section~\ref{sec:attacks} tests what the model omits. A first version of the model contained a process-calculus error that stopped every honest client after its first step, so every security query held vacuously; reachability queries Q6 and Q7 caught it, and all results above are from the corrected models.
+
+\subsection{Relays}\label{sec:relays}
+Let $R$ hold the server end of $C$'s connection and the client end of a connection to $S$.
+\begin{enumerate}
+\item \emph{$R$ forwards bytes.} $S$ observes $R$, but CH names $C$: $S$ aborts at step 2.
+\item \emph{$R$ substitutes its own record in CH.} $S$ accepts $R$ as $R$. $C$ fails $\mathrm{Finished}_S$, because $H_1$ covers the original CH and $R$ lacks the key.
+\item \emph{$R$ terminates both sessions (honest proxy).} $C$'s kernel reports $R$, so $C$ completes only naming $R$; $S$'s kernel reports $R$, so $S$ completes only naming $R$. Neither names the other, and the grant $S$ gives is $R$'s. Only policy (a client pin, a server allowlist) refuses $R$.
+\end{enumerate}
+Mutual kernel checks also reveal $R$ to both sides, since each kernel reports $R$. Table~\ref{tab:relays} lists the outcome for each kind of intermediary.
+
+\subsection{What the analysis does not cover}
+Identity is checked at the handshake, and step 8 re-checks it at the end. A process can still \code{exec} later, pass its socket to another process, rewrite its \code{argv}, or load code; Section~\ref{sec:attacks} tests each. A same-user adversary that can attach to $C$ or $S$ (Table~\ref{tab:adversary}) defeats everything.
+
+%=====================================================================
+\section{Implementation}\label{sec:impl}
+
+The prototype (\lvl{implemented}) is one Python~3 file of about 770 lines, of which about 380 are the protocol and record layer and the rest are test roles. It uses \code{cryptography} 50~\cite{pyca} for X25519, ML-KEM-768, HKDF, HMAC and ChaCha20-Poly1305, whose primitives run in compiled code.
+\begin{itemize}
+\item \textbf{Identity backend.} \code{SO\_PEERPIDFD} gives a pidfd; the PID comes from the pidfd's fdinfo (0 or negative is refused); the record is built from \code{/proc/<pid>/stat}, \code{exe}, \code{cmdline} and \code{cwd}. The executable is hashed through \code{/proc/<pid>/exe}, so the digest is of the file the kernel mapped, cached by (device, inode, modification time, size). After reading, the start time and executable inode are read again and a mismatch aborts; then \code{pidfd\_send\_signal(fd,0)} confirms the peer is alive. For Python, the first non-option argument is resolved to a script and hashed. Two ancestor levels are recorded.
+\item \textbf{Messages.} Length-prefixed canonical JSON (sorted keys, no whitespace), capped at 64\,KiB, with every field type- and length-checked and identity records limited to four ancestor levels. Malformed input produces an alert and a close.
+\item \textbf{Baseline B*} (\code{baseline\_kx.py}, about 200 lines). It reuses the identity backend, policies, key schedule and record layer unchanged, observes and checks the peer before the key exchange, sends no identity in any message, and re-observes the client at the end as LATS does.
+\item \textbf{Modes.} \code{lats}; \code{lats-noid} (identical messages, no observation or comparison); \code{lats-recheck} (re-observe before every message); \code{lats-v0end} (no step-8 re-observation); \code{kcheck} and \code{kcheck-recheck} (kernel observation and policy only, no cryptography); \code{plain}; and a TLS~1.3 server.
+\end{itemize}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Status of each part of LATS.}\label{tab:status}
+\begin{tabularx}{\columnwidth}{@{}L c c c@{}}
+\toprule
+Part & Spec. & Impl. & Eval.\\
+\midrule
+v1 handshake, key schedule, alerts, versions & \checkmark & \checkmark & \checkmark\\
+Record layer (ChaCha20-Poly1305) & \checkmark & \checkmark & \checkmark\\
+Linux Unix-socket identity backend (T1) & \checkmark & \checkmark & \checkmark\\
+Symbolic model (ProVerif) & \checkmark & \checkmark & \checkmark\\
+Baseline B* and its model & \checkmark & \checkmark & \checkmark\\
+Binary (CBOR) encoding & \checkmark & & \\
+Capability language, issuers, attenuation & \checkmark & & \\
+Loopback TCP, stdio, pipes & \checkmark & & \\
+macOS and Windows backends & \checkmark & & \\
+Cross-VM witness, tiers T2 and T3 & \checkmark & & \\
+Resumption, continuous attestation & & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Evaluation}\label{sec:eval}
+
+We ask what LATS costs per connection against an unauthenticated socket, a kernel-check baseline and TLS~1.3 (\ref{sec:latency}); where the cost goes (\ref{sec:profile}); how it behaves under concurrent clients and long sessions (\ref{sec:scale}); which attacks it refuses or does not (\ref{sec:attacks}); and how it compares with kernel checks with and without a key exchange (\ref{sec:matrix}, \ref{sec:bstar}). All numbers below come from the CSV files listed in Appendix~\ref{app:artefacts}.
+
+\subsection{Setup}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Test machines. Both are virtual machines.}\label{tab:machines}
+\begin{tabularx}{\columnwidth}{@{}l L L@{}}
+\toprule
+ & Cloud x86 & Linked ARM64\\
+\midrule
+CPU & x86-64, 2 vCPU & aarch64, 4 vCPU (VM on the author's computer)\\
+Kernel & Linux 6.18 & Linux 6.8\\
+Python & 3.13.18 (31.2\,MB binary) & 3.10.12 (5.7\,MB binary)\\
+\code{cryptography} & 50.0.1 & 50.0.2\\
+Yama \code{ptrace\_scope} & not present & 1\\
+Harness user & root & unprivileged\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The same two files (identical SHA-256 digests) ran on both machines (Table~\ref{tab:machines}). Each latency configuration ran 5 trials of 1,000 connections after 50 warm-up connections, with the order of configurations shuffled per trial. A measurement is: connect, handshake, one 64-byte request and its echo (encrypted for LATS and TLS); closing is not timed. Client and server are separate processes, and every server is single-threaded. We report the median of the 5,000 connections with a bootstrap 95\% interval (2,000 resamples), the 95th and 99th percentiles and the range of per-trial medians. TLS~1.3 is Python's \code{ssl} (OpenSSL) over loopback TCP with an ECDSA P-256 certificate and \code{TCP\_NODELAY} set on both ends; without it, a smoke test spent about 44\,ms per connection waiting on delayed acknowledgements. The \code{kcheck} baseline observes the peer and applies the same policy with no cryptography.
+
+\subsection{Latency}\label{sec:latency}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.00155cm,y=1.05cm,font=\footnotesize]
+\def\rows{Plain socket/36.9/71.9/32.1/37.5/37/32, Kernel checks only/230.7/431.2/172.9/226.1/231/173, LATS no-id/967.9/1581.3/484.1/517.5/968/484, LATS/1859.4/3028.8/928.5/1039.6/{1,859}/929, TLS 1.3/1056.3/1644.8/477.1/540.9/{1,056}/477}
+\foreach \t/\tl in {0/0,1000/{1,000},2000/{2,000},3000/{3,000}}{
+  \draw[black!12] (\t,0.3) -- (\t,-5.05);
+  \node[below,black!60] at (\t,-5.05) {\tl};
+}
+\node[below,black!60] at (1600,-5.4) {microseconds per new connection};
+\node[anchor=east,black!60] at (3750,0.15) {median};
+\foreach \lab/\xm/\xp/\am/\ap/\xl/\al [count=\i] in \rows {
+  \pgfmathsetmacro{\yy}{-(\i-1)}
+  \node[anchor=east,align=right] at (-50,\yy-0.25) {\ifnum\i=4 \textbf{\lab}\else\lab\fi};
+  \fill[latsgrey] (0,\yy) rectangle (\xm,\yy-0.22);
+  \draw[black!55] (\xm,\yy-0.11) -- (\xp,\yy-0.11);
+  \draw[black!55,thick] (\xp,\yy-0.03) -- (\xp,\yy-0.19);
+  \node[anchor=east] at (3750,\yy-0.11) {\xl};
+  \fill[latsblue!60] (0,\yy-0.28) rectangle (\am,\yy-0.50);
+  \draw[black!55] (\am,\yy-0.39) -- (\ap,\yy-0.39);
+  \draw[black!55,thick] (\ap,\yy-0.31) -- (\ap,\yy-0.47);
+  \node[anchor=east] at (3750,\yy-0.39) {\al};
+}
+\fill[latsgrey] (-1100,0.62) rectangle (-1000,0.78); \node[anchor=west] at (-980,0.70) {Cloud x86, 2 vCPU};
+\fill[latsblue!60] (1500,0.62) rectangle (1600,0.78); \node[anchor=west] at (1620,0.70) {ARM64 VM, 4 vCPU};
+\end{tikzpicture}
+\caption{Connection latency: bar = median of 5,000 connections, whisker to the 95th percentile; right column, medians in \textmu s. ``LATS no-id'' sends the same messages with observation and comparison off. Source: \texttt{latency\_summary\_*.csv}.}\label{fig:latency}
+\end{figure}
+
+A LATS connection took a median of 1,859\us\ (95\% CI 1,850--1,870; trial medians 1,778--2,054) on x86 and 928.5\us\ (927.6--929.3; 916--942) on ARM64, against 1,056\us\ and 477\us\ for TLS~1.3: 1.76 and 1.95 times as long (Figure~\ref{fig:latency}). Handshake alone, without the echo, took 1,434 and 707\us\ for LATS and 923 and 424\us\ for TLS. The \code{lats-noid} ablation took 968 and 484\us, so the post-quantum exchange, framing and record layer cost about what TLS costs, and identity adds 892 and 444\us. Kernel checks alone added 194 and 141\us\ over a plain socket (231 and 173\us\ in total). Tails on the 2-vCPU machine were wide (LATS 99th percentile 4,562\us) and narrow on ARM64 (1,195\us). LATS v1 is slower than v0 (1,382 and 526\us\ in our earlier measurements) because it adds a third observation, validation and a record layer.
+
+\subsection{Where the time goes}\label{sec:profile}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Median time per handshake phase (\textmu s, 1,000 handshakes with timers on). ``Wait'' phases include the peer's work and scheduling.}\label{tab:profile}
+\begin{tabularx}{\columnwidth}{@{}L r r@{}}
+\toprule
+Phase & x86 & ARM64\\
+\midrule
+Client: key generation & 168.7 & 75.9\\
+Client: wait for ServerHello & 614.8 & 344.4\\
+Client: parse, decapsulate, verify Finished$_S$ & 174.3 & 89.3\\
+Client: observe server & 224.5 & 149.7\\
+Client: compare, send ClientFinished & 91.8 & 44.8\\
+Server: observe client & 204.4 & 148.5\\
+Server: policy & 7.7 & 3.7\\
+Server: key exchange & 136.3 & 67.6\\
+Server: verify Finished$_C$ & 55.7 & 26.9\\
+Server: re-observe client (step 8) & 207.8 & 150.1\\
+\midrule
+Three observations, summed & 636.7 & 448.3\\
+Identity cost, LATS minus no-id & 891.5 & 444.4\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Component costs measured in-process, mean \textmu s (2,000 iterations; cold hashing 30).}\label{tab:components}
+\begin{tabularx}{\columnwidth}{@{}L r r@{}}
+\toprule
+Component & x86 & ARM64\\
+\midrule
+Observe a separate process, depth 2, cached & 132.2 & 125.3\\
+Identity record, depth 0 / 2 / 4, cached & 34.5 / 106.2 / 163.0 & 44.1 / 99.3 / 100.7\\
+Identity record, hashing interpreter cold & 23,561 & 2,379\\
+X25519 key generation and exchange & 57.2 & 35.4\\
+ML-KEM-768 keygen / encaps. / decaps. & 81.7 / 19.0 / 29.2 & 39.6 / 8.6 / 13.5\\
+Key schedule; JSON-encode one record & 8.4; 5.6 & 7.9; 3.1\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The per-phase profile (Table~\ref{tab:profile}) accounts for the identity cost. Each handshake makes three observations (server, client, server again at step 8), each costing 150 to 225\us. Summed, they make up 71\% of the identity cost on x86 and essentially all of it on ARM64; the rest on x86 is larger messages, validation and scheduling on two vCPUs shared with about 25 idle server and relay processes. In isolation one observation costs 132 and 125\us\ (Table~\ref{tab:components}), less than in the handshake, consistent with cache and scheduler effects. The hybrid key exchange sums to 244 and 132.5\us. Ancestor depth costs about 20 to 40\us\ per level on x86; on the ARM64 VM the chain ends after one level. Hashing an interpreter from cold costs 2.4 to 24\,ms, so digests must be cached or come from fs-verity or IMA.
+
+Step 8 costs about 150 to 210\us\ and, with the record layer, guards only against a process that changes program mid-handshake and deliberately hands its keys to the new image (Section~\ref{sec:attacks}); deployments may drop it.
+
+\subsection{Concurrency and long sessions}\label{sec:scale}
+With 1, 2, 4 and 8 concurrent clients (200 connections each) against one single-threaded server, LATS peaked at 477 handshakes per second on x86 and 1,020 on ARM64, against 890.5 and 1,901 for TLS. Server CPU per LATS handshake was 1.01 to 1.15\,ms on x86 and 0.54 to 0.60\,ms on ARM64, against 0.50 to 0.58 and 0.15 to 0.20\,ms for TLS (from \code{/proc} tick counts, 10\,ms resolution). Over a 2,000-message session, an encrypted echo cost 59.9 and 28.0\us\ against 26.6 and 22.5\us\ unencrypted; re-observing the peer before every message raised it to 208.6 and 188.5\us.
+
+\textbf{Message sizes.} ClientHello, ServerHello and ClientFinished, including length prefixes, were 3,321, 3,999 and 889 bytes on x86 and 3,220, 4,017 and 1,008 bytes on ARM64; one identity record was 725 and 624 bytes of JSON. Hex encoding doubles key material: a binary encoding of the CH key fields and nonce needs 1,248 bytes instead of 2,496 characters.
+
+\subsection{Attack scenarios}\label{sec:attacks}
+Table~\ref{tab:attacks} lists 33 scenarios. Each has a prediction written before the run; ``bypass'' marks a predicted success for the attacker. All 33 matched on x86; on ARM64 the two that need root were not run and the other 31 matched. Distinct launcher scripts give the client, server, relay, impostor and helper processes distinct identities.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Attack scenarios. ``Predicted'' was fixed before the run; ``Result'' is identical on both machines unless stated. Source: \texttt{attacks\_*.csv}.}\label{tab:attacks}
+\begin{tabularx}{\textwidth}{@{}r >{\raggedright\arraybackslash}p{5.7cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{1.25cm} >{\raggedright\arraybackslash}p{1.35cm} L@{}}
+\toprule
+\# & Scenario & Configuration & Predicted & Result & Refused by, or why not\\
+\midrule
+1 & Legitimate client & LATS, denylist policy & accept & accept & n/a\\
+2 & Relay forwards every byte & LATS, denylist & refuse & refuse & Server, step 2: kernel reports the relay\\
+3 & Relay substitutes its own record in CH & LATS, denylist & refuse & refuse & Client: Finished$_S$ fails\\
+4 & Two forwarding relays in a chain & LATS, denylist & refuse & refuse & Server, step 2\\
+5 & Relay presents itself and widens the requested grant & LATS, denylist & refuse & refuse & Client: Finished$_S$ fails\\
+6 & Relay presents itself, rewrites SH so the client's checks pass, widens the grant & LATS, denylist & refuse & refuse & Client: Finished$_S$ fails\\
+7 & Honest proxy (relay runs its own sessions as itself) & LATS, no pins & accept & accept & Not refused: client is told it talks to the relay\\
+8 & Honest proxy & LATS, client pin, server allowlist & refuse & refuse & Client pin\\
+9 & Client claims a trusted agent script & LATS, denylist & refuse & refuse & Server, step 2: script differs\\
+10 & Impostor server holds the socket & LATS, client pin & refuse & refuse & Client pin\\
+11 & Impostor server holds the socket & LATS, no pin & accept & accept & Not refused: impostor's identity visible to client\\
+12 & Install hook under \code{node\_modules} & LATS, denylist & refuse & refuse & Server policy: \code{node\_modules} in lineage\\
+13 & Install hook copies itself to \code{/tmp} and detaches & LATS, denylist & bypass & accept & Lineage no longer shows \code{node\_modules}\\
+14 & Same detached hook & LATS, allowlist & refuse & refuse & Server policy: script not allowlisted\\
+15 & Malicious Python process rewrites its \code{argv} to name the trusted script & LATS, allowlist on script & bypass & accept & Script identity comes from \code{argv}~\cite{mitrearg}\\
+16 & Same \code{argv} rewrite & Kernel checks, allowlist & bypass & accept & As 15; not specific to LATS\\
+17 & Trusted client launched with attacker \code{PYTHONPATH} (\code{sitecustomize}) & LATS, allowlist & accept & accept & Attacker code ran inside the authenticated client\\
+18 & Client \code{exec}s mid-handshake and hands the new image its keys & LATS v1 & refuse & refuse & Server, step 8 re-observation\\
+19 & Same & v0 behaviour, no step 8 & accept & accept & Not refused\\
+20 & Client \code{exec}s after the handshake (keys lost with the old image) & LATS, no re-check & refuse & refuse & Record layer: new image has no keys\\
+21 & Client \code{exec}s after the handshake and hands over the keys & LATS, no re-check & accept & accept & Not refused: deliberate delegation\\
+22 & Same & LATS, re-check per message & refuse & refuse & Per-message re-observation\\
+23 & Checked client passes its socket to an unrelated process & Kernel checks, re-check per message & bypass & accept & Kernel still reports the original, live, unchanged process\\
+24 & Same & LATS, no re-check & refuse & refuse & Record layer: receiving process has no keys\\
+25--31 & Malformed ClientHello: bad JSON, missing field, bad hex, bad record type, records nested 11 deep, unsupported version, 50\,MB length & LATS & refuse & refuse & Validation and alert; a legitimate client succeeded after each\\
+32 & Client running as another user (uid 65534) & LATS, denylist & refuse & x86 refuse; ARM not run & Server policy: user ID. ARM64 harness not root\\
+33 & Legitimate client in a child PID namespace & LATS & refuse (fails closed) & x86 refuse; ARM not run & Server sees a different PID than the client reports\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Three findings stand out. First, \textbf{script identity is weak}. A Python process can rewrite the memory behind \code{/proc/<pid>/cmdline} (scenario 15), so any policy keyed on the script, under LATS or plain kernel checks, can be bypassed by a malicious interpreter process of the same user; the executable digest is not affected. Policies that need program-level identity should key on a dedicated executable (for example a compiled launcher with a pinned digest) or on kernel integrity measurement; this is suggested, not evaluated. Second, \textbf{denylists fail}: a hook that detaches from its parent escapes a lineage rule (13), while an allowlist refuses it (14). An authenticated process can also be loaded with attacker code through its environment (17); identity says which executable runs, not what it imports. Third, \textbf{the record layer matters more than re-observation}. Passing a checked socket to another process defeats kernel checks even when repeated on every message, because the kernel records the process that called \code{connect()} and that process is still alive and unchanged (23). LATS refuses the same handoff without any re-check, because the receiving process has no keys (24); the same holds for an \code{exec} after the handshake (20). Any design with session keys behaves the same way (Section~\ref{sec:bstar}). Re-observation adds protection only when the keys move with the process (18, 22).
+
+\subsection{LATS against kernel-check baselines}\label{sec:matrix}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Baseline comparison: result seen by the client, and in brackets the peer the client was told it reached. Identical on both machines. n/a: topology does not exist for that configuration (a rename or a proxy needs the LATS messages; chains were built for the default servers only). Source: \texttt{matrix\_*.csv}.}\label{tab:matrix}
+\begin{tabularx}{\textwidth}{@{}l L L L L L@{}}
+\toprule
+Topology & Server-only kernel check, no pins & Mutual kernel checks, no pins & Mutual kernel checks, allowlist + pin & LATS, no pins & LATS, allowlist + pin\\
+\midrule
+Direct & accept & accept [server] & accept [server] & accept [server] & accept [server]\\
+Forwarding relay & accept (server sees relay) & accept [relay] & refuse & refuse & refuse\\
+Two relays in a chain & accept & accept [relay] & n/a & refuse & n/a\\
+Relay renames the client & n/a & n/a & n/a & refuse & n/a\\
+Honest proxy & n/a & n/a & n/a & accept [relay] & refuse\\
+Impostor server & accept & accept [impostor] & refuse & accept [impostor] & refuse\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Table~\ref{tab:matrix} sets LATS next to kernel checks without cryptography. With allowlists and pins, mutual kernel checks refuse the same relays and impostors as LATS. Without pins, they let a forwarding relay complete, though each side is told the truth (``you are talking to the relay''); LATS refuses a forwarding relay and accepts a relay only if it terminates both sessions as itself. Server-only checks accept a relay while the client has no idea one is present. Kernel checks without session keys also miss a socket handed to another process (scenario 23). The next comparison adds those keys.
+
+\subsection{Against the strongest baseline}\label{sec:bstar}
+B* is the strongest single-kernel design we could build without LATS's identity binding: mutual kernel checks with the same policies, an anonymous key exchange with the same primitives, transcript-bound Finished messages and key schedule, the same end-of-handshake re-observation, and the same record layer. We ran it through every scenario in which LATS had been claimed to differ (Table~\ref{tab:bstar}, x86 machine).
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{LATS against the strongest baseline B*. ``Told'' is the peer each side's kernel named; ``same key'' compares key fingerprints logged by both ends. Source: \texttt{bstar\_cloud-x86.csv}.}\label{tab:bstar}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{3.2cm} l l L@{}}
+\toprule
+\# & Scenario & Policy & LATS & B* & Notes\\
+\midrule
+B1 & Direct connection & Pins both sides & accept & accept & Same key at both ends\\
+B2 & Forwarding relay & Pins both sides & refuse & refuse & Client pin\\
+B3 & Honest proxy & Pins both sides & refuse & refuse & Client pin\\
+B4 & Impostor server & Client pin & refuse & refuse & Client pin\\
+B5 & Client \code{exec}s mid-handshake and hands over its keys & Pins, end re-check & refuse & refuse & End-of-handshake re-observation\\
+B6 & Client \code{exec}s after the handshake (keys lost) & Pins & refuse & refuse & Record layer\\
+B7 & Client \code{exec}s and hands over its keys (delegation) & Pins, no per-message re-check & accept & accept & Not an attack (Table~\ref{tab:relays})\\
+B8 & Checked client passes its socket to another process & Pins, no per-message re-check & refuse & refuse & Record layer\\
+B9 & Forwarding relay & Same-user policy, no pins & refuse & accept & Both told ``relay''; same key at both ends\\
+B10 & Two forwarding relays & Same-user policy, no pins & refuse & accept & As B9\\
+B11 & Honest proxy & Same-user policy, no pins & accept & accept & Both told ``relay''; different keys\\
+B12 & Impostor server & No pins & accept & accept & Client told ``impostor''\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+With both sides pinning, B* and LATS gave the same result in all eight scenarios, B1 to B8. The socket handoff (B8) and the post-handshake \code{exec} (B6) are refused by the record layer, which any design with session keys has; neither depends on identity binding. The two designs differ only without pins, and only for forwarding relays (B9, B10). There B* completes, both ends hold the same session key, and each end's kernel names the relay: the unknown-key-share that ProVerif found. The relay cannot read that traffic. Under the same policy it could instead terminate both sessions as an honest proxy (B11), which both designs accept and which gives it the plaintext. The unknown-key-share therefore gives the relay strictly less than it already has.
+
+%=====================================================================
+\section{What identity binding adds}\label{sec:adds}
+
+\paragraph{On one kernel.} A connected Unix socket is already an authenticated channel: the kernel names the process at each end, and only those processes can write to it. Cryptography on top can add two things. \emph{Key possession}: only the process that holds the session keys can continue the session, which refuses socket handoff and an \code{exec} that loses the keys. Any key exchange run by the checked processes provides this (B6, B8). \emph{Identity binding}: both kernel observations enter the keys, which prevents an unknown-key-share. Binding changes an outcome only when a third process is admitted by both sides' policies, and such a process can act as an honest proxy under either design. With policies that admit only the intended peers, the third process is refused before the key exchange matters. ProVerif (Table~\ref{tab:proverif}) and the differential runs (Table~\ref{tab:bstar}) agree. We therefore claim no single-kernel attack that LATS stops and a pinned B* does not, and we do not expect one to exist for an adversary that cannot attach to either endpoint.
+
+What LATS keeps over B* is engineering, not security: one specified protocol in which identity travels in-band, so each side holds an authenticated record of what the other observed, with version negotiation and an authenticated grant. These are conveniences for logging and policy, and a design that does not need them loses nothing by using B*.
+
+\paragraph{Across VM and container boundaries.} When the peer runs in another operating-system instance, the observing kernel sees only the forwarding component, so kernel checks cannot name the peer. The extension we had specified, a witness in the peer's own instance that observes the process and whose statement is bound to the session, is the pattern of SPIFFE/SPIRE. A SPIRE agent runs on every node, including VMs, and serves workloads over a local Unix socket~\cite{unit42spire,spireapi}; it takes the caller's PID from \code{SO\_PEERCRED} and holds \code{/proc} descriptors open against PID reuse~\cite{spiredeep}; its Unix attestor reports the user, group, binary path and SHA-256~\cite{spireunix}; and the resulting SVID certificates are used for mutual TLS~\cite{unit42spire}. SPIRE attests at issuance rather than per connection and needs a server and certificate authority, but we found no attack those differences would stop under our threat model, so we did not build the witness.
+
+%=====================================================================
+\section{Guidance for builders}\label{sec:guidance}
+These rules follow from the measurements and hold whether or not LATS is used.
+\begin{enumerate}
+\item \textbf{Identify the peer with a pinned process handle.} Use \code{SO\_PEERPIDFD} on Linux, not a PID or a port table, and fail closed when the peer is in another PID namespace or cannot be read (scenarios 32, 33).
+\item \textbf{Key policy on the executable digest, never on \code{argv}.} A process can rewrite its own command line, so script names are claims (scenarios 15, 16). For interpreted tools, ship a distinct launcher executable whose digest can be pinned, or rely on kernel integrity measurement.
+\item \textbf{Use allowlists in both directions.} A lineage denylist is escaped by a process that detaches from its parent (scenario 13); an allowlist refuses it (14). Pinning on both sides is what makes the simple design as strong as LATS (Table~\ref{tab:bstar}).
+\item \textbf{Establish session keys inside the checked process.} This alone refuses socket handoff and a post-check \code{exec} (B6, B8). Any standard authenticated key exchange suffices.
+\item \textbf{Re-observe at the end of the handshake, and per message only where delegation must be stopped.} The end check costs 150 to 210\us; per-message re-observation costs about 150 to 160\us\ per message (Section~\ref{sec:scale}).
+\item \textbf{Control the environment of trusted processes.} Identity says which executable runs, not what it loads (scenario 17); launch trusted clients with a scrubbed environment.
+\item \textbf{Across VM or container forwarders, use workload attestation.} The host kernel sees the forwarder, not the caller; use an agent in the caller's instance, as SPIRE does.
+\end{enumerate}
+
+%=====================================================================
+\section{Related work}\label{sec:related}
+
+\paragraph{Process authentication.} Almohri, Yao and Kafura authenticate processes to the kernel so that system calls can be attributed to verified applications~\cite{almohri}; LATS authenticates processes to each other, using the kernel as the witness.
+
+\paragraph{Local peer verification.} US~12,705,330 B2~\cite{us330} (inventors Doerr and Westacott, originally assigned to Here Enterprise, formerly OpenFin; LG Electronics is listed as current assignee) and its continuation US~12,099,594 B1~\cite{us594} permit a socket connection only if verification data in the initiating process's executable matches expected data; the claimed check is made by the receiving side. Okta's US~12,445,302~\cite{okta} identifies the process behind a local network connection and checks its signature. SPIRE's Unix workload attestor~\cite{spire} issues identities from kernel-reported peer credentials. 1Password's desktop app checks the signature of the connecting browser~\cite{op1}, and its DEF CON 2024 disclosure acknowledges that a correctly signed browser under malware control passes~\cite{op2}. Apple's XPC lets a service check its client's audit token~\cite{applefora}. ProcRoute restricts VPN routes to authorised processes with cgroups and eBPF~\cite{procroute}, and Pipelock routes an agent's egress through a scanning proxy~\cite{pipelock}.
+
+\paragraph{Mutual kernel checks.} The Go package \code{localipc} in \code{qatlas-kit} (v0.40.0, December 2026, AGPL-3.0)~\cite{localipc} has both ends verify through the kernel that the peer runs as the same user and from the same program file, failing closed. It offers an optional application-supplied challenge that runs after the kernel checks and lets a listener prove it is the application's own server, and a cross-version mode with a mutual challenge over a shared secret of at least 32 bytes; its documentation describes no session keys or encryption. B* (Section~\ref{sec:bstar}) is in effect \code{localipc}'s checks with a standard key exchange and record layer added, and our results indicate that this combination matches LATS on one kernel.
+
+\paragraph{MCP practice.} The MCP specification leaves stdio servers unauthenticated~\cite{mcpspec}, and libraries document this: one Go MCP library states that its stdio mode performs no authentication and that a host which has authenticated the peer out of band can attach an identity with roles~\cite{mcpx}. Open-source projects are adding local checks, for example binding MCP stdio grants to a signed parent identity~\cite{soupwall} and walking a client's ancestry to a registered process by PID and creation time~\cite{codegoblins}. Measurement studies have examined authentication in remote, internet-facing MCP servers~\cite{mcpremote1,mcpremote2}; we know of none for local endpoints.
+
+\paragraph{Workload attestation and attested channels.} SPIFFE/SPIRE (Section~\ref{sec:adds}) attests workloads through a node-local agent and binds the result to mutual TLS. Grimlock~\cite{grimlock} routes agent sandbox traffic through a guard with eBPF, binds each channel to the TLS~1.3 handshake and issues channel-bound scope tokens; it works between sandboxes and hosts rather than between processes on one kernel. The IETF SEAT effort~\cite{seat} binds attestation evidence into TLS, and WIMSE~\cite{wimse} defines workload identity tokens; both assume a network peer and an issuer. NIST IR~8320~\cite{nistir8320} describes hardware-enabled platform security that could supply tiers T2 and T3. LATS is close to channel binding~\cite{rfc5056}, with a pair of kernel observations in place of a TLS exporter.
+
+\paragraph{Handshake design.} The flow follows TLS~1.3~\cite{rfc8446} and its hybrid key exchange~\cite{rfc9954,rfc10024,fips203}, and the transcript discipline follows Noise~\cite{noise}.
+
+%=====================================================================
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Scope.} The prototype covers Linux Unix sockets in Python with JSON framing. macOS, Windows, loopback TCP and stdio backends are \lvl{specified} only. The differential runs against B* were made on the x86 machine.
+\item \textbf{Same-user adversaries.} Where same-user processes can attach to each other (Linux without Yama or with \code{ptrace\_scope}=0, Windows by default), no design in this paper protects against them (Table~\ref{tab:adversary}).
+\item \textbf{The single-kernel claim is an argument.} Section~\ref{sec:adds} rests on symbolic models, 12 differential scenarios and a reasoned argument, not on a proof over all policies and process behaviours.
+\item \textbf{Cost.} 1.76 and 1.95 times TLS~1.3 in this prototype, mostly the three observations; we did not build or measure a native implementation.
+\item \textbf{Evidence base.} Two virtual machines; the incident list is a convenience sample.
+\end{itemize}
+
+%=====================================================================
+\section{Conclusion}
+LATS binds each endpoint's kernel observation of its peer into a verified handshake. Built carefully and compared against the strongest simple design, it adds no single-kernel security once both sides pin their peer: kernel peer identity provides the authentication, allowlists on executable digests provide the policy, and session keys held by the checked process stop handoff and post-check \code{exec}. Identity binding prevents an unknown-key-share only under permissive policies, where the relay could proxy openly anyway, and the cross-VM extension is the SPIRE pattern. The practical lessons are therefore about the simple recipe and its limits: script identity from \code{argv} cannot be trusted, denylists fail, and identity says nothing about what a process loads. We release the prototype, the baseline, the models and every result so that others can check and extend them.
+
+%=====================================================================
+\begin{small}
+\raggedright
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{tenable} Tenable Research. How Tenable Research discovered a critical remote code execution vulnerability on Anthropic MCP Inspector (CVE-2025-49596). 2025.
+\bibitem{ghsa} Anthropic. GHSA-9f65-56v6-gxw7 / CVE-2025-52882: Claude Code IDE extensions allow WebSocket connections from arbitrary origins. June 2025.
+\bibitem{redhat} Red Hat. CVE-2025-66416: DNS rebinding protection disabled by default in the MCP Python SDK. December 2025.
+\bibitem{csaray} Cloud Security Alliance. Ray framework RCE under active exploitation joins CISA KEV (CVE-2025-62593). 18 August 2026.
+\bibitem{ollamadocs} Ollama. API documentation: Authentication. docs.ollama.com.
+\bibitem{csanemo} Cloud Security Alliance. NemoClaw's drive-by model poisoning: CVE-2026-65105 explained. 5 September 2026.
+\bibitem{shadowray} SecurityWeek. Two-year-old Ray AI framework flaw exploited in ongoing campaign (ShadowRay 2.0, CVE-2023-48022). November 2025.
+\bibitem{bluebear} A.~Shaked. Lessons from a year of agent CVEs. Bluebear, 20 October 2026.
+\bibitem{oligo} Oligo Security. 0.0.0.0 Day: exploiting localhost APIs from the browser. August 2024.
+\bibitem{p0pipe} J.~Forshaw. Windows exploitation tricks: spoofing named pipe client PID. Google Project Zero, September 2019.
+\bibitem{ptp} C.~Coburn. Raining SYSTEM shells with Citrix Workspace app (CVE-2020-8207). Pen Test Partners, 21 July 2020.
+\bibitem{peerpidfd} A.~Mikhalitsyn. Add SCM\_PIDFD and SO\_PEERPIDFD. Linux net-next patch series, 2023, merged for Linux 6.5; used by D-Bus (merge request 398).
+\bibitem{pidfs} Linux kernel source. fs/pidfs.c, \texttt{pidfd\_show\_fdinfo()}: the Pid and NSpid fields.
+\bibitem{applefora} Apple Developer Forums. Thread 850777 (LOCAL\_PEERTOKEN in sys/un.h) and thread 853041 (audit token contents: pid and pidversion). 2026.
+\bibitem{afunix} Microsoft. AF\_UNIX comes to Windows. Windows Command Line blog, 19 December 2017.
+\bibitem{okta} J.~Stockmann and S.~W.~Lind (Okta, Inc.). US 12,445,302 B2: Caller process verification for device-bound authenticators. Filed 28 April 2023; issued 14 October 2025.
+\bibitem{us330} C.~Doerr and A.~Westacott. US 12,705,330 B2: Socket connection verification. Filed 9 January 2024; granted 11 August 2026; published as US 2025/0225226 A1. Original assignee Here Enterprise (formerly OpenFin); current assignee listed as LG Electronics.
+\bibitem{us594} US 12,099,594 B1: Socket connection verification. Application 18/600,220, filed 8 March 2024, a continuation of the application that issued as US 12,705,330.
+\bibitem{almohri} H.~M.~J. Almohri, D.~Yao and D.~Kafura. Process authentication for high system assurance. IEEE Transactions on Dependable and Secure Computing 11(2):168--180, 2014.
+\bibitem{localipc} castrowithcee/qatlas-kit, package \texttt{localipc}, version 0.40.0. Go module, AGPL-3.0, December 2026.
+\bibitem{grimlock} Q.~Wu, W.~Zhang, G.~Fang, S.~Mao, B.~Gao, D.~Levitsky, S.~M.~Butterworth and R.~Cameron. Grimlock: Guarding high-agency systems with eBPF and attested channels. arXiv:2605.27488, May 2026.
+\bibitem{nistir8320} NIST. IR 8320: Hardware-enabled security: Enabling a layered approach to platform security for cloud and edge computing use cases. 2022.
+\bibitem{spire} SPIFFE/SPIRE. Unix workload attestor plugin documentation.
+\bibitem{spireunix} SPIFFE/SPIRE. Agent plugin: WorkloadAttestor ``unix'' (doc/plugin\_agent\_workloadattestor\_unix.md), github.com/spiffe/spire.
+\bibitem{spireapi} SPIRE Workload API: agent Unix domain socket serving X.509-SVIDs and JWT-SVIDs. apis.io/apis/spire/spire-workload-api.
+\bibitem{spiredeep} SPIFFE/SPIRE deep dive: peer tracking with SO\_PEERCRED and held /proc descriptors. DEV Community.
+\bibitem{unit42spire} Palo Alto Networks Unit 42. Kubernetes SPIFFE/SPIRE identity spoofing. 2026.
+\bibitem{mcpx} devnw.dev/apic/testgen/pkg/mcpx. Go package documentation: STDIO trust boundary.
+\bibitem{soupwall} SoupTeam/soup-wall pull request 146: bind MCP host sessions and provenance with authenticated child authority. GitHub, 2026.
+\bibitem{codegoblins} fpresta0607/code-goblins pull request 64: take run requests only over a verified named pipe. GitHub, 2026.
+\bibitem{mcpremote1} A first measurement study on authentication security in real-world remote MCP servers. arXiv:2605.22333, 2026.
+\bibitem{mcpremote2} Exposed by design: a dynamic security assessment of internet-facing MCP servers at scale. arXiv:2608.00150, 2026.
+\bibitem{pipelock} Pipelock, an open-source AI agent firewall (github.com/luckyPipewrench/pipelock). Help Net Security, 4 May 2026.
+\bibitem{op1} 1Password Support. About 1Password browser connection security.
+\bibitem{op2} 1Password Support. KB 202408b: DEF CON 2024 disclosure, NMH binary manipulation through browser process impersonation.
+\bibitem{yama} Linux kernel documentation. Yama: \texttt{ptrace\_scope}. docs.kernel.org, admin-guide/LSM/Yama.
+\bibitem{applehr} Apple Developer Documentation. Debugging tool entitlement (com.apple.security.cs.debugger); Configuring the hardened runtime.
+\bibitem{chendacl} R.~Chen. What is the default security descriptor? The Old New Thing, Microsoft, 12 March 2004.
+\bibitem{mitrearg} MITRE ATT\&CK. T1036.011: Masquerading: Overwrite process arguments.
+\bibitem{proverif} B.~Blanchet, V.~Cheval and V.~Cortier. ProVerif: cryptographic protocol verifier in the formal model, version 2.05.
+\bibitem{rfc10024} K.~Kwiatkowski, P.~Kampanakis, B.~E.~Westerbaan and D.~Stebila. RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3. August 2026.
+\bibitem{rfc8446} E.~Rescorla. RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3. 2018.
+\bibitem{rfc8439} Y.~Nir and A.~Langley. RFC 8439: ChaCha20 and Poly1305 for IETF Protocols. 2018.
+\bibitem{rfc5869} H.~Krawczyk and P.~Eronen. RFC 5869: HMAC-based Extract-and-Expand Key Derivation Function (HKDF). 2010.
+\bibitem{rfc8949} C.~Bormann and P.~Hoffman. RFC 8949: Concise Binary Object Representation (CBOR). 2020.
+\bibitem{fips203} NIST. FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard. 2024.
+\bibitem{seat} Y.~Sheffer et al. Using attestation in TLS and DTLS. draft-fossati-seat-early-attestation-07 (IETF SEAT), September 2026. Work in progress.
+\bibitem{wimse} IETF WIMSE working group. Workload Identity in Multi-System Environments. Internet-Drafts, work in progress.
+\bibitem{mcpspec} Model Context Protocol. Specification 2026-07-28, Basic: Authorization.
+\bibitem{chromelna} Chrome for Developers. New permission prompt for Local Network Access. 9 June 2025; launched in Chrome 142.
+\bibitem{ipe} Phoronix. Linux 6.12 landing Integrity Policy Enforcement ``IPE'' module. 2024.
+\bibitem{procroute} ProcRoute: Process-scoped authorization of split-tunnel routes. ACM SACMAT 2026; arXiv:2604.16080.
+\bibitem{noise} T.~Perrin. The Noise Protocol Framework.
+\bibitem{rfc5056} N.~Williams. RFC 5056: On the Use of Channel Bindings to Secure Channels. 2007.
+\bibitem{sentinel} G.~Bernadett-Shapiro and S.~Cutler. Silent Brothers: Ollama hosts form anonymous AI network beyond platform guardrails. SentinelLABS and Censys, January 2026.
+\bibitem{cel} Common Expression Language (CEL) specification.
+\bibitem{thnollama} The Hacker News. Ollama out-of-bounds read vulnerability, CVE-2026-7482 (``Bleeding Llama''). May 2026.
+\bibitem{rfc9954} RFC 9954: Hybrid Key Exchange in TLS 1.3. July 2026.
+\bibitem{akamai} Y.~Gilvarg. Off your Docker: exposed APIs are targeted in new malware strain. Akamai, 8 September 2025.
+\bibitem{freebsd} freebsd-hackers mailing list. Would we want pidfd\_open(2) \& SO\_PEERPIDFD? February 2025.
+\bibitem{rustdocs} Rust standard library documentation. \texttt{std::os::unix::net::UnixStream::peer\_cred} (nightly-only, tracking issue 42839).
+\bibitem{nodedocs} Node.js documentation. Net module (v27).
+\bibitem{goissue} Go issue 27613. x/sys/unix: enable pid lookup of unix socket peer for darwin (describes the Linux syscall package's SO\_PEERCRED lookup). 2018.
+\bibitem{pyca} pyca/cryptography documentation. ML-KEM key encapsulation (added in 47.0.0).
+\bibitem{wine} Wine Bugzilla 60201. Implement SIO\_AF\_UNIX\_GETPEERPID ioctl. 2026.
+\end{thebibliography}
+\end{small}
+
+%=====================================================================
+\appendix
+\section{Wire specification, version 1}\label{app:wire}
+
+\paragraph{Framing.} Each message is a 4-byte big-endian length followed by the message, at most 65,536 bytes. The prototype encodes messages as canonical JSON (keys sorted, no whitespace, ASCII, byte strings as lower-case hex); the \lvl{specified} encoding is deterministic CBOR~\cite{rfc8949}. Transcript hashes are computed over the encoded bytes as sent.
+
+\paragraph{Messages.} Field names and lengths of byte strings:
+\begin{itemize}
+\item CH: \code{t}="CH", \code{versions} (list of integers), \code{nonce} (32), \code{self} (record), \code{want} (list of strings), \code{x25519} (32), \code{mlkem768} (1,184).
+\item SH: \code{t}="SH", \code{v} (integer), \code{nonce} (32), \code{self}, \code{observed\_client} (records), \code{grant} (list of strings), \code{x25519} (32), \code{mlkem768\_ct} (1,088), \code{finished} (32). $\mathrm{SH}^-$ is SH without \code{finished}, re-encoded.
+\item CF: \code{t}="CF", \code{observed\_server} (record), \code{finished} (32). $\mathrm{CF}^-$ is \{\code{t}, \code{observed\_server}\}.
+\item ALERT: \code{t}="ALERT", \code{reason}, one of \code{malformed}, \code{unsupported\_version}, \code{cannot\_observe}, \code{identity\_mismatch}, \code{policy\_denied}.
+\item Identity record: integers \code{pid}, \code{start}, \code{uid}; strings \code{exe}, \code{exe\_sha256} (32 bytes hex), optional \code{script}, \code{script\_sha256}; optional \code{parent} record, at most four levels; \code{tier}. The core is the seven fields \code{pid} to \code{script\_sha256}, compared for equality.
+\end{itemize}
+
+\paragraph{Versions and downgrade.} The client lists every version it supports. The server chooses the highest version it shares, or sends \code{unsupported\_version} and closes. The client aborts unless \code{v} equals the highest version in common. Because CH, including its list, is covered by $\mathrm{Finished}_S$, an attacker who removes versions from the list makes $\mathrm{Finished}_S$ fail. Version 1 is the only version.
+
+\paragraph{Key schedule and labels.} $\mathrm{th}(p_1,\dots,p_n)=\mathrm{SHA256}(\|_i\ \mathrm{len}_{32}(p_i)\,\|\,p_i)$. Extraction is HMAC-SHA256 with key \code{"lats-v1"} over the X25519 secret followed by the ML-KEM secret. Expansion is HKDF-Expand-SHA256~\cite{rfc5869} with info $\ell\,\|\,\texttt{0x00}\,\|\,h$ and output length 32. Labels: \code{"lats-v1 s finished"}, \code{"lats-v1 c finished"} (both expanded over $H_1$), \code{"lats-v1 c2s"}, \code{"lats-v1 s2c"} (over $H_3$). No other label is defined.
+
+\paragraph{Records.} Each record is a 4-byte length and a ChaCha20-Poly1305 ciphertext of at most 65,536 bytes of plaintext, with nonce $0^{32}\,\|\,\mathrm{counter}_{64}$, counters starting at zero per direction, and no associated data. A record that fails authentication ends the session.
+
+\paragraph{Errors.} The server sends an alert for malformed input, version, observation failure, identity mismatch and policy refusal, then closes. Every other failure on either side closes without an alert. Nothing is retried on the same connection. A failed observation (peer exited, PID namespace, permission denied) is a refusal.
+
+\paragraph{Replay.} Both sides contribute fresh ephemeral keys and nonces, so a recorded CH or SH cannot complete a handshake for anyone who lacks the corresponding private keys. Observation is per connection: a CH replayed on a new connection is checked against whichever process holds that connection. Version 1 has no resumption and no early data.
+
+\section{Artefacts}\label{app:artefacts}
+\begin{center}\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} L@{}}
+\toprule
+File & Contents\\
+\midrule
+\code{lats\_v1.py} & Protocol, identity backend, record layer, policies, all roles\\
+\code{suite.py} & Builds launchers and attack helpers; runs Sections~\ref{sec:latency}--\ref{sec:matrix}\\
+\code{baseline\_kx.py}, \code{bsuite.py} & Baseline B* and its differential runs (Table~\ref{tab:bstar})\\
+\code{proverif/gen.py}, \code{models/*.pv}, \code{*.out} & Model generator, the eight models, ProVerif output (Table~\ref{tab:proverif})\\
+\code{latency\_\allowbreak summary\_*.csv}, \code{latency\_\allowbreak trials\_*.csv} & Figure~\ref{fig:latency}\\
+\code{profile\_*.csv}, \code{components\_*.csv} & Tables~\ref{tab:profile} and~\ref{tab:components}\\
+\code{concurrency\_*.csv}, \code{session\_*.csv} & Section~\ref{sec:scale}\\
+\code{attacks\_*.csv}, \code{matrix\_*.csv}, \code{bstar\_*.csv} & Tables~\ref{tab:attacks}, \ref{tab:matrix} and~\ref{tab:bstar}\\
+\code{env\_*.json}, \code{derived.json} & Table~\ref{tab:machines}, message sizes, derived ratios\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\paragraph{Reproducing.} Linux 6.5 or later, Python 3.10 or later, \code{cryptography} 47 or later with ML-KEM-768~\cite{pyca}, and NumPy. Run \code{python3 suite.py LABEL OUTDIR 5 1000}; root is needed only for scenarios 32 and 33. The full suite took 68\,s on the x86 machine and 39\,s on ARM64. Run \code{python3 bsuite.py LABEL OUTDIR} for Table~\ref{tab:bstar} (about 6\,s). Generate the models with \code{python3 gen.py models} and run \code{proverif} on each file in \code{models/}.
+
+\end{document}
