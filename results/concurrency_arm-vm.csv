@@ -1,0 +1,13 @@
+machine,mode,clients,connections,seconds,connections_per_s,median_latency_us,server_cpu_us_per_conn
+arm-vm,plain,1,200,0.033,6104.4,33.2,50.0
+arm-vm,plain,2,400,0.04,10110.6,68.8,0.0
+arm-vm,plain,4,800,0.058,13705.6,137.0,25.0
+arm-vm,plain,8,1600,0.107,14885.0,83.5,18.8
+arm-vm,lats,1,200,0.239,838.0,984.1,600.0
+arm-vm,lats,2,400,0.395,1013.2,1799.0,550.0
+arm-vm,lats,4,800,0.784,1020.4,3669.9,550.0
+arm-vm,lats,8,1600,1.607,995.8,7558.2,543.8
+arm-vm,tls,1,200,0.132,1515.7,503.4,150.0
+arm-vm,tls,2,400,0.223,1789.9,950.6,200.0
+arm-vm,tls,4,800,0.421,1901.1,1893.5,200.0
+arm-vm,tls,8,1600,0.843,1897.6,3865.6,187.5

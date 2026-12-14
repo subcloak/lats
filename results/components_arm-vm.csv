@@ -1,0 +1,15 @@
+component,mean_us,machine
+"Observe peer: own process (socketpair), depth 2, digests cached",103.6,arm-vm
+"Observe peer: separate process, depth 2, digests cached",125.3,arm-vm
+"Identity record of own process, depth 0, digests cached",44.1,arm-vm
+"Identity record of own process, depth 1, digests cached",89.7,arm-vm
+"Identity record of own process, depth 2, digests cached",99.3,arm-vm
+"Identity record of own process, depth 3, digests cached",100.0,arm-vm
+"Identity record of own process, depth 4, digests cached",100.7,arm-vm
+"Identity record, hashing interpreter from cold",2378.8,arm-vm
+X25519 key generation + exchange,35.4,arm-vm
+ML-KEM-768 key generation,39.6,arm-vm
+ML-KEM-768 encapsulation,8.6,arm-vm
+ML-KEM-768 decapsulation,13.5,arm-vm
+Key schedule (extract + 4 expands + 2 HMACs),7.9,arm-vm
+Canonical JSON encode of one identity record,3.1,arm-vm

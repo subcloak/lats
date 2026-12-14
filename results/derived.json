@@ -1,0 +1,48 @@
+{
+ "cloud-x86": {
+  "lats_over_tls": 1.76,
+  "noid_over_tls": 0.92,
+  "identity_cost_us": 891.5,
+  "kcheck_cost_us": 193.8,
+  "three_observations_median_sum_us": 636.7,
+  "observations_share_of_identity_cost": 0.71,
+  "hybrid_kex_sum_us": 244.3,
+  "record_layer_per_msg_us": 33.3,
+  "recheck_per_msg_us": 148.7,
+  "lats_peak_hs_per_s": 476.6,
+  "tls_peak_hs_per_s": 890.5,
+  "lats_server_cpu_us_range": [
+   1012.5,
+   1150.0
+  ],
+  "tls_server_cpu_us_range": [
+   500.0,
+   575.0
+  ],
+  "attacks_run": 33,
+  "attacks_as_expected": 33
+ },
+ "arm-vm": {
+  "lats_over_tls": 1.95,
+  "noid_over_tls": 1.01,
+  "identity_cost_us": 444.4,
+  "kcheck_cost_us": 140.8,
+  "three_observations_median_sum_us": 448.3,
+  "observations_share_of_identity_cost": 1.01,
+  "hybrid_kex_sum_us": 132.5,
+  "record_layer_per_msg_us": 5.5,
+  "recheck_per_msg_us": 160.5,
+  "lats_peak_hs_per_s": 1020.4,
+  "tls_peak_hs_per_s": 1901.1,
+  "lats_server_cpu_us_range": [
+   543.8,
+   600.0
+  ],
+  "tls_server_cpu_us_range": [
+   150.0,
+   200.0
+  ],
+  "attacks_run": 31,
+  "attacks_as_expected": 31
+ }
+}

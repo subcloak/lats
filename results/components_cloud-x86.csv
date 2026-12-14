@@ -1,0 +1,15 @@
+component,mean_us,machine
+"Observe peer: own process (socketpair), depth 2, digests cached",137.8,cloud-x86
+"Observe peer: separate process, depth 2, digests cached",132.2,cloud-x86
+"Identity record of own process, depth 0, digests cached",34.5,cloud-x86
+"Identity record of own process, depth 1, digests cached",72.2,cloud-x86
+"Identity record of own process, depth 2, digests cached",106.2,cloud-x86
+"Identity record of own process, depth 3, digests cached",127.3,cloud-x86
+"Identity record of own process, depth 4, digests cached",163.0,cloud-x86
+"Identity record, hashing interpreter from cold",23560.6,cloud-x86
+X25519 key generation + exchange,57.2,cloud-x86
+ML-KEM-768 key generation,81.7,cloud-x86
+ML-KEM-768 encapsulation,19.0,cloud-x86
+ML-KEM-768 decapsulation,29.2,cloud-x86
+Key schedule (extract + 4 expands + 2 HMACs),8.4,cloud-x86
+Canonical JSON encode of one identity record,5.6,cloud-x86

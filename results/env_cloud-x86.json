@@ -1,0 +1,20 @@
+{
+ "machine": "cloud-x86",
+ "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+ "cpu": "x86_64",
+ "cpus": 2,
+ "python": "3.13.18",
+ "cryptography": "50.0.1",
+ "kernel": "6.18.44-fc-v1607",
+ "ptrace_scope": "n/a",
+ "harness_is_root": true,
+ "interpreter_binary_mb": 31.2,
+ "message_bytes": {
+  "CH": 3321,
+  "SH": 3999,
+  "CF": 889,
+  "record_self": 725
+ },
+ "trials": 5,
+ "per_trial": 1000
+}

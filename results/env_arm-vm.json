@@ -1,0 +1,20 @@
+{
+ "machine": "arm-vm",
+ "platform": "Linux-6.8.0-149-generic-aarch64-with-glibc2.35",
+ "cpu": "aarch64",
+ "cpus": 4,
+ "python": "3.10.12",
+ "cryptography": "50.0.2",
+ "kernel": "6.8.0-149-generic",
+ "ptrace_scope": "1",
+ "harness_is_root": false,
+ "interpreter_binary_mb": 5.7,
+ "message_bytes": {
+  "CH": 3220,
+  "SH": 4017,
+  "CF": 1008,
+  "record_self": 624
+ },
+ "trials": 5,
+ "per_trial": 1000
+}

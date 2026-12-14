@@ -1,0 +1,13 @@
+machine,mode,clients,connections,seconds,connections_per_s,median_latency_us,server_cpu_us_per_conn
+cloud-x86,plain,1,200,0.059,3395.7,28.9,0.0
+cloud-x86,plain,2,400,0.07,5747.2,30.2,25.0
+cloud-x86,plain,4,800,0.138,5794.2,12.3,12.5
+cloud-x86,plain,8,1600,0.333,4805.5,285.6,18.8
+cloud-x86,lats,1,200,0.53,377.4,1797.1,1150.0
+cloud-x86,lats,2,400,0.839,476.6,3230.4,1025.0
+cloud-x86,lats,4,800,1.735,461.0,6759.3,1012.5
+cloud-x86,lats,8,1600,3.599,444.5,14932.5,1018.8
+cloud-x86,tls,1,200,0.267,748.3,1006.0,500.0
+cloud-x86,tls,2,400,0.474,844.5,1788.2,575.0
+cloud-x86,tls,4,800,0.953,839.5,3654.7,562.5
+cloud-x86,tls,8,1600,1.797,890.5,7208.9,512.5

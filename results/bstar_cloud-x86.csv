@@ -1,0 +1,13 @@
+id,scenario,config,lats_v1_result,bstar_result,client_told_peer,server_told_peer,same_key_both_ends,detail
+B1,Direct,pins both sides,accept,accepted,role_bserver.py,role_bclient.py,yes,served
+B2,Forwarding relay,pins both sides,refuse,refused,,,,client pin refused the server identity
+B3,Honest proxy,pins both sides,refuse,refused,,,,client pin refused the server identity
+B4,Impostor server,client pin,refuse,refused,,,,client pin refused the server identity
+B5,"Client execs mid-handshake, hands keys over",pins + end re-check,refuse,refused,,,,[Errno 104] Connection reset by peer
+B6,Client execs after handshake (keys lost),pins,refuse,refused,,role_bclient.py,no,[Errno 104] Connection reset by peer
+B7,"Client execs after handshake, hands keys over","pins, no per-message re-check",accept,accepted,,role_bclient.py,no,served
+B8,Checked client passes its socket to another process,"pins, no per-message re-check",refuse,refused,,role_bclient.py,no,[Errno 104] Connection reset by peer
+B9,Forwarding relay,no pins (same-user policy),refuse,accepted,role_brelay.py,role_brelay.py,yes,served
+B10,Two forwarding relays in a chain,no pins (same-user policy),refuse,accepted,role_brelay.py,role_brelay.py,yes,served
+B11,Honest proxy,no pins (same-user policy),accept [relay],accepted,role_bproxy.py,role_bproxy.py,no,served
+B12,Impostor server,no pins,accept [impostor],accepted,role_bimpostor.py,,,

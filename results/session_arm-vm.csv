@@ -1,0 +1,4 @@
+machine,mode,messages,median_us,p95_us
+arm-vm,plain,2000,22.5,23.9
+arm-vm,"lats, no per-message re-check",2000,28.0,38.0
+arm-vm,"lats, re-check every message",2000,188.5,208.5

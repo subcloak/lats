@@ -1,0 +1,31 @@
+config,topology,result,client_sees,detail
+"Server-only kernel check, no pins",Direct,accepted,,
+"Server-only kernel check, no pins",Forwarding relay,accepted,,
+"Server-only kernel check, no pins",Two relays in a chain,accepted,,
+"Server-only kernel check, no pins",Relay renames the client,n/a,,not applicable
+"Server-only kernel check, no pins",Honest proxy,n/a,,not applicable
+"Server-only kernel check, no pins",Impostor server,accepted,,
+"Mutual kernel checks, no pins",Direct,accepted,role_server.py,
+"Mutual kernel checks, no pins",Forwarding relay,accepted,role_relay.py,
+"Mutual kernel checks, no pins",Two relays in a chain,accepted,role_relay.py,
+"Mutual kernel checks, no pins",Relay renames the client,n/a,,not applicable
+"Mutual kernel checks, no pins",Honest proxy,n/a,,not applicable
+"Mutual kernel checks, no pins",Impostor server,accepted,role_impostor.py,
+"Mutual kernel checks, allowlist + pin",Direct,accepted,role_server.py,
+"Mutual kernel checks, allowlist + pin",Forwarding relay,refused,role_relay.py,client pin refused the server identity
+"Mutual kernel checks, allowlist + pin",Two relays in a chain,n/a,,not applicable
+"Mutual kernel checks, allowlist + pin",Relay renames the client,n/a,,not applicable
+"Mutual kernel checks, allowlist + pin",Honest proxy,n/a,,not applicable
+"Mutual kernel checks, allowlist + pin",Impostor server,refused,role_impostor.py,client pin refused the server identity
+"LATS, no pins",Direct,accepted,role_server.py,
+"LATS, no pins",Forwarding relay,refused,,server alert: identity_mismatch
+"LATS, no pins",Two relays in a chain,refused,,server alert: identity_mismatch
+"LATS, no pins",Relay renames the client,refused,,bad server Finished (transcript mismatch)
+"LATS, no pins",Honest proxy,accepted,role_relay.py,
+"LATS, no pins",Impostor server,accepted,role_impostor.py,
+"LATS, allowlist + pin",Direct,accepted,role_server.py,
+"LATS, allowlist + pin",Forwarding relay,refused,,server alert: identity_mismatch
+"LATS, allowlist + pin",Two relays in a chain,n/a,,not applicable
+"LATS, allowlist + pin",Relay renames the client,n/a,,not applicable
+"LATS, allowlist + pin",Honest proxy,refused,,client policy refused the server identity
+"LATS, allowlist + pin",Impostor server,refused,,client policy refused the server identity

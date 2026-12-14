@@ -1,0 +1,4 @@
+machine,mode,messages,median_us,p95_us
+cloud-x86,plain,2000,26.6,52.7
+cloud-x86,"lats, no per-message re-check",2000,59.9,125.7
+cloud-x86,"lats, re-check every message",2000,208.6,454.0

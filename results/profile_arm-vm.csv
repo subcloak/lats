@@ -1,0 +1,17 @@
+machine,side,phase,mean_us,median_us
+arm-vm,client,c_keygen,78.2,75.9
+arm-vm,client,c_send_ch,16.6,15.7
+arm-vm,client,c_wait_sh,353.1,344.4
+arm-vm,client,c_parse_sh,38.3,37.3
+arm-vm,client,c_crypto,53.5,52.0
+arm-vm,client,c_observe,153.8,149.7
+arm-vm,client,c_compare,2.5,2.4
+arm-vm,client,c_finish,43.4,42.4
+arm-vm,server,s_wait_ch,135.6,133.5
+arm-vm,server,s_observe,151.9,148.5
+arm-vm,server,s_compare_policy,3.9,3.7
+arm-vm,server,s_crypto,69.9,67.6
+arm-vm,server,s_send_sh,46.1,44.9
+arm-vm,server,s_wait_cf,344.1,336.4
+arm-vm,server,s_verify_cf,28.0,26.9
+arm-vm,server,s_recheck_end,154.0,150.1

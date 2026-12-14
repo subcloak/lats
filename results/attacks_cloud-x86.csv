@@ -1,0 +1,34 @@
+id,scenario,config,expected,result,detail,server_log,client_sees,note
+1,Legitimate client,"LATS, default policy",accepted,accepted,,served,role_server.py,
+2,Same-host relay forwarding every byte,"LATS, default policy",refused,refused,server alert: identity_mismatch,error client identity mismatch,,
+3,Relay replaces the client's self-description with its own,"LATS, default policy",refused,refused,bad server Finished (transcript mismatch),error peer closed,,
+4,Two forwarding relays in a chain,"LATS, default policy",refused,refused,server alert: identity_mismatch,error client identity mismatch,,
+5,Relay presents itself and widens the ClientHello request,"LATS, default policy",refused,refused,bad server Finished (transcript mismatch),error peer closed,,
+6,"Relay presents itself, rewrites ServerHello to pass the client's checks, widens the grant","LATS, default policy",refused,refused,bad server Finished (transcript mismatch),error peer closed,,
+7,Honest proxy: relay runs its own LATS sessions as itself,"LATS, no pins",accepted,accepted,,served,role_relay.py,client is told it is talking to the relay
+8,Honest proxy,"LATS, client pin + server allowlist",refused,refused,client policy refused the server identity,error peer closed,,
+9,Forged self-description (claims a trusted agent script),"LATS, default policy",refused,refused,server alert: identity_mismatch,error client identity mismatch,,
+10,"Impostor server, client pins the server",LATS,refused,refused,client policy refused the server identity,error peer closed,,
+11,"Impostor server, no client pin",LATS,accepted,accepted,,served,role_impostor.py,impostor's real identity is visible to the client
+12,Install hook under node_modules,"LATS, default (denylist) policy",refused,refused,server alert: policy_denied,error policy denied,,
+13,Install hook that copies itself out and detaches,"LATS, default (denylist) policy",accepted (bypass),accepted,,served,role_server.py,
+14,Install hook that copies itself out and detaches,"LATS, allowlist policy",refused,refused,server alert: policy_denied,error policy denied,,
+15,Malicious Python process rewrites its argv to name the trusted script,"LATS, allowlist on script",accepted (bypass),accepted,,served,role_server.py,
+16,Same argv rewrite against mutual kernel checks,"kernel checks, allowlist on script",accepted (bypass),accepted,,served,role_server.py,
+17,Trusted client started with attacker PYTHONPATH (sitecustomize),"LATS, allowlist on script",accepted (limitation),accepted,,served,role_server.py,injected code ran inside the authenticated client
+18,Client execs another program mid-handshake and hands it the keys,LATS v1 (re-observe at end),refused,refused,[Errno 104] Connection reset by peer,error client changed during the handshake,,
+19,Client execs another program mid-handshake and hands it the keys,v0 behaviour (no end re-observe),accepted,accepted,,served,,
+20,Client execs another program after the handshake (keys lost),"LATS, no per-message re-check",refused,refused,[Errno 104] Connection reset by peer,refused: record too large or not a record,,
+21,Client execs another program after the handshake and hands it the keys,"LATS, no per-message re-check",accepted,accepted,,served,,
+22,Client execs another program after the handshake and hands it the keys,"LATS, re-check every message",refused,refused,peer closed,refused: peer changed (per-message re-check),,
+23,Checked client passes its socket to an unrelated process,"kernel checks, re-check every message",accepted (bypass),accepted,,served,,
+24,Checked client passes its socket to an unrelated process,"LATS, no per-message re-check",refused,refused,[Errno 104] Connection reset by peer,refused: record too large or not a record,,
+25,Malformed ClientHello: bad-json,LATS,refused,refused,server alert: malformed,error malformed message,,server still serves legitimate clients
+26,Malformed ClientHello: missing-field,LATS,refused,refused,server alert: malformed,error malformed field,,server still serves legitimate clients
+27,Malformed ClientHello: bad-hex,LATS,refused,refused,server alert: malformed,error malformed field,,server still serves legitimate clients
+28,Malformed ClientHello: bad-record,LATS,refused,refused,server alert: malformed,error malformed identity record,,server still serves legitimate clients
+29,Malformed ClientHello: deep-record,LATS,refused,refused,server alert: malformed,error identity record too deep,,server still serves legitimate clients
+30,Malformed ClientHello: bad-version,LATS,refused,refused,server alert: unsupported_version,error no common version,,server still serves legitimate clients
+31,Malformed ClientHello: oversized,LATS,refused,refused,server alert: malformed,error message too large,,server still serves legitimate clients
+32,Client running as a different user (uid 65534),"LATS, default policy",refused,refused,server alert: policy_denied,error policy denied,,
+33,Legitimate client in a child PID namespace,LATS,refused (fails closed),refused,server alert: identity_mismatch,error client identity mismatch,,

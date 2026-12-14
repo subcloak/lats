@@ -1,0 +1,17 @@
+machine,side,phase,mean_us,median_us
+cloud-x86,client,c_keygen,190.9,168.7
+cloud-x86,client,c_send_ch,43.4,38.4
+cloud-x86,client,c_wait_sh,720.7,614.8
+cloud-x86,client,c_parse_sh,81.1,72.8
+cloud-x86,client,c_crypto,114.9,101.5
+cloud-x86,client,c_observe,262.6,224.5
+cloud-x86,client,c_compare,6.2,5.0
+cloud-x86,client,c_finish,108.9,86.8
+cloud-x86,server,s_wait_ch,319.2,279.2
+cloud-x86,server,s_observe,237.7,204.4
+cloud-x86,server,s_compare_policy,8.5,7.7
+cloud-x86,server,s_crypto,157.1,136.3
+cloud-x86,server,s_send_sh,116.0,94.6
+cloud-x86,server,s_wait_cf,726.6,633.0
+cloud-x86,server,s_verify_cf,67.5,55.7
+cloud-x86,server,s_recheck_end,249.3,207.8
