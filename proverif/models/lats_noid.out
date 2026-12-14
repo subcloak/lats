@@ -1,0 +1,1235 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+(
+    {1}!
+    {2}let me: ident = idC in
+    {3}in(c, a: ident);
+    {4}new up: channel;
+    {5}new dn: channel;
+    {6}insert conns(up,dn,me,a);
+    (
+        {7}if (a = idE) then
+        {8}out(c, (up,dn))
+    ) | (
+        {9}new x: exponent;
+        {10}new sk: skey;
+        {11}new nC: bitstring;
+        {12}let gx: G = exp(g,x) in
+        {13}let CH: bitstring = (nC,me,gx,kpk(sk)) in
+        {14}out(up, CH);
+        {15}out(c, CH);
+        {16}in(dn, (nS: bitstring,selfS: ident,obsC: ident,grant: bitstring,gy: G,ct: bitstring,finS: bitstring));
+        {17}let SHb: bitstring = (nS,selfS,obsC,grant,gy,ct) in
+        {18}let prk: bitstring = ext(exp(gy,x),kdec(sk,ct)) in
+        {19}let h1: bitstring = hash((CH,SHb)) in
+        {20}if (finS = mac(kdf(prk,lsf,h1),h1)) then
+        {21}let obsS: ident = selfS in
+        {22}let cfb: ident = obsS in
+        {23}let h2: bitstring = hash((CH,SHb,finS,cfb)) in
+        {24}let finC: bitstring = mac(kdf(prk,lcf,h1),h2) in
+        {25}let k: bitstring = kdf(prk,lc2s,hash((h2,finC))) in
+        {26}event ClientCommit(me,obsS,k);
+        {27}out(up, (cfb,finC));
+        {28}out(c, (cfb,finC));
+        {29}event ClientAccept(me,obsS,h1,k);
+        {30}if (obsS = idS) then
+        {31}out(c, senc(k,secC))
+    )
+) | (
+    {32}!
+    {33}let me_1: ident = idS in
+    {56}get conns(up_1: channel,dn_1: channel,conn_peer: ident,=me_1) in
+    {34}in(up_1, CH_1: bitstring);
+    {35}let (nC_1: bitstring,selfC: ident,gx_1: G,pkC: pkey) = CH_1 in
+    {36}let peer: ident = selfC in
+    {37}new y: exponent;
+    {38}new kss: bitstring;
+    {39}new nS_1: bitstring;
+    {40}let gy_1: G = exp(g,y) in
+    {41}let ct_1: bitstring = kenc(pkC,kss) in
+    {42}let prk_1: bitstring = ext(exp(gx_1,y),kss) in
+    {43}let SHb_1: bitstring = (nS_1,me_1,peer,grantRead,gy_1,ct_1) in
+    {44}let h1_1: bitstring = hash((CH_1,SHb_1)) in
+    {45}let finS_1: bitstring = mac(kdf(prk_1,lsf,h1_1),h1_1) in
+    {46}event ServerSentSH(peer,me_1,h1_1);
+    {47}out(dn_1, (nS_1,me_1,peer,grantRead,gy_1,ct_1,finS_1));
+    {48}out(c, (nS_1,me_1,peer,grantRead,gy_1,ct_1,finS_1));
+    {49}in(up_1, (cfb_1: ident,finC_1: bitstring));
+    {50}let h2_1: bitstring = hash((CH_1,SHb_1,finS_1,cfb_1)) in
+    {51}if (finC_1 = mac(kdf(prk_1,lcf,h1_1),h2_1)) then
+    {52}let k_1: bitstring = kdf(prk_1,lc2s,hash((h2_1,finC_1))) in
+    {53}event ServerAccept(peer,me_1,k_1);
+    {54}if (peer = idC) then
+    {55}out(c, senc(k_1,secS))
+) | (
+    {57}!
+    {58}in(c, a_1: ident);
+    {59}new up_2: channel;
+    {60}new dn_2: channel;
+    {61}insert conns(up_2,dn_2,idE,a_1);
+    {62}out(c, (up_2,dn_2))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+(
+    {1}!
+    {3}in(c, a: ident);
+    {4}new up: channel;
+    {5}new dn: channel;
+    {2}let me: ident = idC in
+    {6}insert conns(up,dn,me,a);
+    (
+        {7}if (a = idE) then
+        {8}out(c, (up,dn))
+    ) | (
+        {9}new x: exponent;
+        {10}new sk: skey;
+        {11}new nC: bitstring;
+        {12}let gx: G = exp(g,x) in
+        {13}let CH: bitstring = (nC,me,gx,kpk(sk)) in
+        {14}out(up, CH);
+        {15}out(c, CH);
+        {16}in(dn, (nS: bitstring,selfS: ident,obsC: ident,grant: bitstring,gy: G,ct: bitstring,finS: bitstring));
+        {18}let prk: bitstring = ext(exp(gy,x),kdec(sk,ct)) in
+        {17}let SHb: bitstring = (nS,selfS,obsC,grant,gy,ct) in
+        {19}let h1: bitstring = hash((CH,SHb)) in
+        {20}if (finS = mac(kdf(prk,lsf,h1),h1)) then
+        {21}let obsS: ident = selfS in
+        {22}let cfb: ident = obsS in
+        {23}let h2: bitstring = hash((CH,SHb,finS,cfb)) in
+        {24}let finC: bitstring = mac(kdf(prk,lcf,h1),h2) in
+        {25}let k: bitstring = kdf(prk,lc2s,hash((h2,finC))) in
+        {26}event ClientCommit(me,obsS,k);
+        {27}out(up, (cfb,finC));
+        {28}out(c, (cfb,finC));
+        {29}event ClientAccept(me,obsS,h1,k);
+        {30}if (obsS = idS) then
+        {31}out(c, senc(k,secC))
+    )
+) | (
+    {32}!
+    {33}let me_1: ident = idS in
+    {56}get conns(up_1: channel,dn_1: channel,conn_peer: ident,=me_1) in
+    {34}in(up_1, CH_1: bitstring);
+    {35}let (nC_1: bitstring,selfC: ident,gx_1: G,pkC: pkey) = CH_1 in
+    {37}new y: exponent;
+    {38}new kss: bitstring;
+    {39}new nS_1: bitstring;
+    {41}let ct_1: bitstring = kenc(pkC,kss) in
+    {40}let gy_1: G = exp(g,y) in
+    {36}let peer: ident = selfC in
+    {43}let SHb_1: bitstring = (nS_1,me_1,peer,grantRead,gy_1,ct_1) in
+    {44}let h1_1: bitstring = hash((CH_1,SHb_1)) in
+    {46}event ServerSentSH(peer,me_1,h1_1);
+    {42}let prk_1: bitstring = ext(exp(gx_1,y),kss) in
+    {45}let finS_1: bitstring = mac(kdf(prk_1,lsf,h1_1),h1_1) in
+    {47}out(dn_1, (nS_1,me_1,peer,grantRead,gy_1,ct_1,finS_1));
+    {48}out(c, (nS_1,me_1,peer,grantRead,gy_1,ct_1,finS_1));
+    {49}in(up_1, (cfb_1: ident,finC_1: bitstring));
+    {50}let h2_1: bitstring = hash((CH_1,SHb_1,finS_1,cfb_1)) in
+    {51}if (finC_1 = mac(kdf(prk_1,lcf,h1_1),h2_1)) then
+    {52}let k_1: bitstring = kdf(prk_1,lc2s,hash((h2_1,finC_1))) in
+    {53}event ServerAccept(peer,me_1,k_1);
+    {54}if (peer = idC) then
+    {55}out(c, senc(k_1,secS))
+) | (
+    {57}!
+    {58}in(c, a_1: ident);
+    {59}new up_2: channel;
+    {60}new dn_2: channel;
+    {61}insert conns(up_2,dn_2,idE,a_1);
+    {62}out(c, (up_2,dn_2))
+)
+
+-- Query not attacker(secC[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 181 rules (63 with conclusion selected). Queue: 45 rules.
+400 rules inserted. Base: 236 rules (68 with conclusion selected). Queue: 43 rules.
+600 rules inserted. Base: 341 rules (80 with conclusion selected). Queue: 10 rules.
+Starting query not attacker(secC[])
+goal reachable: attacker(secC[])
+
+Derivation:
+Abbreviations:
+x_1 = x[a = idE[],!1 = @sid]
+nC_2 = nC[a = idE[],!1 = @sid]
+sk_1 = sk[a = idE[],!1 = @sid]
+dn_3 = dn[a = idE[],!1 = @sid]
+up_3 = up[a = idE[],!1 = @sid]
+
+1. The attacker initially knows idE[].
+attacker(idE[]).
+
+2. The attacker has some term k_2.
+attacker(k_2).
+
+3. The message idE[] that the attacker may have by 1 may be received at input {3}.
+So the message (nC_2,idC[],exp(g,x_1),kpk(sk_1)) may be sent to the attacker at output {15}.
+attacker((nC_2,idC[],exp(g,x_1),kpk(sk_1))).
+
+4. By 3, the attacker may know (nC_2,idC[],exp(g,x_1),kpk(sk_1)).
+Using the function 4-proj-4-tuple the attacker may obtain kpk(sk_1).
+attacker(kpk(sk_1)).
+
+5. By 4, the attacker may know kpk(sk_1).
+By 2, the attacker may know k_2.
+Using the function kenc the attacker may obtain kenc(kpk(sk_1),k_2).
+attacker(kenc(kpk(sk_1),k_2)).
+
+6. Using the function g the attacker may obtain g.
+attacker(g).
+
+7. The attacker has some term grant_1.
+attacker(grant_1).
+
+8. The attacker has some term obsC_1.
+attacker(obsC_1).
+
+9. The attacker initially knows idS[].
+attacker(idS[]).
+
+10. The attacker has some term nS_2.
+attacker(nS_2).
+
+11. By 10, the attacker may know nS_2.
+By 9, the attacker may know idS[].
+By 8, the attacker may know obsC_1.
+By 7, the attacker may know grant_1.
+By 6, the attacker may know g.
+By 5, the attacker may know kenc(kpk(sk_1),k_2).
+Using the function 6-tuple the attacker may obtain (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)).
+attacker((nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))).
+
+12. By 3, the attacker may know (nC_2,idC[],exp(g,x_1),kpk(sk_1)).
+By 11, the attacker may know (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)).
+Using the function 2-tuple the attacker may obtain ((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))).
+attacker(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+
+13. By 12, the attacker may know ((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))).
+Using the function hash the attacker may obtain hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+attacker(hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+
+14. Using the function lsf the attacker may obtain lsf.
+attacker(lsf).
+
+15. By 3, the attacker may know (nC_2,idC[],exp(g,x_1),kpk(sk_1)).
+Using the function 3-proj-4-tuple the attacker may obtain exp(g,x_1).
+attacker(exp(g,x_1)).
+
+16. By 15, the attacker may know exp(g,x_1).
+By 2, the attacker may know k_2.
+Using the function ext the attacker may obtain ext(exp(g,x_1),k_2).
+attacker(ext(exp(g,x_1),k_2)).
+
+17. By 16, the attacker may know ext(exp(g,x_1),k_2).
+By 14, the attacker may know lsf.
+By 13, the attacker may know hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+attacker(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+
+18. By 17, the attacker may know kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+By 13, the attacker may know hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+Using the function mac the attacker may obtain mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+attacker(mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+
+19. By 10, the attacker may know nS_2.
+By 9, the attacker may know idS[].
+By 8, the attacker may know obsC_1.
+By 7, the attacker may know grant_1.
+By 6, the attacker may know g.
+By 5, the attacker may know kenc(kpk(sk_1),k_2).
+By 18, the attacker may know mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+Using the function 7-tuple the attacker may obtain (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+attacker((nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))))).
+
+20. The message idE[] that the attacker may have by 1 may be received at input {3}.
+So the message (up_3,dn_3) may be sent to the attacker at output {8}.
+attacker((up_3,dn_3)).
+
+21. By 20, the attacker may know (up_3,dn_3).
+Using the function 2-proj-2-tuple the attacker may obtain dn_3.
+attacker(dn_3).
+
+22. By 21, the attacker may have the channel dn_3.
+By 19, the attacker may have the message (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+So the attacker may send this message on this channel.
+mess(dn_3,(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))))).
+
+23. The message idE[] that the attacker may have by 1 may be received at input {3}.
+The message (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))) that may be sent on channel dn_3 by 22 may be received at input {16}.
+So the message senc(kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))))),secC[]) may be sent to the attacker at output {31}.
+attacker(senc(kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))))),secC[])).
+
+24. By 3, the attacker may know (nC_2,idC[],exp(g,x_1),kpk(sk_1)).
+By 11, the attacker may know (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)).
+By 18, the attacker may know mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+By 9, the attacker may know idS[].
+Using the function 4-tuple the attacker may obtain ((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]).
+attacker(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])).
+
+25. By 24, the attacker may know ((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]).
+Using the function hash the attacker may obtain hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])).
+attacker(hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))).
+
+26. Using the function lcf the attacker may obtain lcf.
+attacker(lcf).
+
+27. By 16, the attacker may know ext(exp(g,x_1),k_2).
+By 26, the attacker may know lcf.
+By 13, the attacker may know hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+attacker(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+
+28. By 27, the attacker may know kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+By 25, the attacker may know hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])).
+Using the function mac the attacker may obtain mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))).
+attacker(mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))).
+
+29. By 25, the attacker may know hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])).
+By 28, the attacker may know mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))).
+Using the function 2-tuple the attacker may obtain (hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))).
+attacker((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))).
+
+30. By 29, the attacker may know (hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))).
+Using the function hash the attacker may obtain hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))).
+attacker(hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))))).
+
+31. Using the function lc2s the attacker may obtain lc2s.
+attacker(lc2s).
+
+32. By 16, the attacker may know ext(exp(g,x_1),k_2).
+By 31, the attacker may know lc2s.
+By 30, the attacker may know hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))))).
+attacker(kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))))).
+
+33. By 32, the attacker may know kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))))).
+By 23, the attacker may know senc(kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])))))),secC[]).
+Using the function sdec the attacker may obtain secC[].
+attacker(secC[]).
+
+34. By 33, attacker(secC[]).
+The goal is reached, represented in the following fact:
+attacker(secC[]).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+in(c, idE) at {3} in copy a_2
+
+new up: channel creating up_4 at {4} in copy a_2
+
+new dn: channel creating dn_4 at {5} in copy a_2
+
+insert conns(up_4,dn_4,idC,idE) at {6} in copy a_2
+
+new x: exponent creating x_2 at {9} in copy a_2
+
+new sk: skey creating sk_2 at {10} in copy a_2
+
+new nC: bitstring creating nC_3 at {11} in copy a_2
+
+out(c, (~M,~M_1)) with ~M = up_4, ~M_1 = dn_4 at {8} in copy a_2
+
+out(up_4, (~M_2,~M_3,~M_4,~M_5)) with ~M_2 = nC_3, ~M_3 = idC, ~M_4 = exp(g,x_2), ~M_5 = kpk(sk_2) at {14} in copy a_2
+
+out(c, (~M_6,~M_7,~M_8,~M_9)) with ~M_6 = nC_3, ~M_7 = idC, ~M_8 = exp(g,x_2), ~M_9 = kpk(sk_2) at {15} in copy a_2
+
+in(dn_4, (a_3,idS,a_4,a_5,g,kenc(~M_5,a_6),mac(kdf(ext(~M_4,a_6),lsf,hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))))) with kenc(~M_5,a_6) = kenc(kpk(sk_2),a_6), mac(kdf(ext(~M_4,a_6),lsf,hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))) = mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))) at {16} in copy a_2
+
+event ClientCommit(idC,idS,kdf(ext(exp(g,x_2),a_6),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS)),mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))))))) at {26} in copy a_2
+
+out(up_4, (~M_10,~M_11)) with ~M_10 = idS, ~M_11 = mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))) at {27} in copy a_2
+
+out(c, (~M_12,~M_13)) with ~M_12 = idS, ~M_13 = mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))) at {28} in copy a_2
+
+event ClientAccept(idC,idS,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)))),kdf(ext(exp(g,x_2),a_6),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS)),mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))))))) at {29} in copy a_2
+
+out(c, ~M_14) with ~M_14 = senc(kdf(ext(exp(g,x_2),a_6),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS)),mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS)))))),secC) at {31} in copy a_2
+
+The attacker has the message sdec(kdf(ext(~M_4,a_6),lc2s,hash((hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6)),mac(kdf(ext(~M_4,a_6),lsf,hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),idS)),mac(kdf(ext(~M_4,a_6),lcf,hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6)),mac(kdf(ext(~M_4,a_6),lsf,hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),idS)))))),~M_14) = secC.
+A trace has been found.
+RESULT not attacker(secC[]) is false.
+-- Query not attacker(secS[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 181 rules (63 with conclusion selected). Queue: 45 rules.
+400 rules inserted. Base: 236 rules (68 with conclusion selected). Queue: 43 rules.
+600 rules inserted. Base: 341 rules (80 with conclusion selected). Queue: 10 rules.
+Starting query not attacker(secS[])
+goal reachable: attacker(secS[])
+
+Derivation:
+Abbreviations:
+dn_3 = dn_2[a_1 = idS[],!1 = @sid]
+up_3 = up_2[a_1 = idS[],!1 = @sid]
+y_1 = y[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+kss_1 = kss[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+
+1. The attacker initially knows idS[].
+attacker(idS[]).
+
+2. The message idS[] that the attacker may have by 1 may be received at input {58}.
+So the entry conns(up_3,dn_3,idE[],idS[]) may be inserted in a table at insert {61}.
+table(conns(up_3,dn_3,idE[],idS[])).
+
+3. The attacker has some term sk_1.
+attacker(sk_1).
+
+4. By 3, the attacker may know sk_1.
+Using the function kpk the attacker may obtain kpk(sk_1).
+attacker(kpk(sk_1)).
+
+5. Using the function g the attacker may obtain g.
+attacker(g).
+
+6. The attacker initially knows idC[].
+attacker(idC[]).
+
+7. The attacker has some term nC_2.
+attacker(nC_2).
+
+8. By 7, the attacker may know nC_2.
+By 6, the attacker may know idC[].
+By 5, the attacker may know g.
+By 4, the attacker may know kpk(sk_1).
+Using the function 4-tuple the attacker may obtain (nC_2,idC[],g,kpk(sk_1)).
+attacker((nC_2,idC[],g,kpk(sk_1))).
+
+9. The message idS[] that the attacker may have by 1 may be received at input {58}.
+So the message (up_3,dn_3) may be sent to the attacker at output {62}.
+attacker((up_3,dn_3)).
+
+10. By 9, the attacker may know (up_3,dn_3).
+Using the function 1-proj-2-tuple the attacker may obtain up_3.
+attacker(up_3).
+
+11. By 10, the attacker may have the channel up_3.
+By 8, the attacker may have the message (nC_2,idC[],g,kpk(sk_1)).
+So the attacker may send this message on this channel.
+mess(up_3,(nC_2,idC[],g,kpk(sk_1))).
+
+12. The attacker has some term cfb_2.
+attacker(cfb_2).
+
+13. The entry conns(up_3,dn_3,idE[],idS[]) that may be in a table by 2 may be read at get {56}.
+The message (nC_2,idC[],g,kpk(sk_1)) that may be sent on channel up_3 by 11 may be received at input {34}.
+So the message (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))) may be sent to the attacker at output {48}.
+attacker((nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))))).
+
+14. By 13, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+Using the function 6-proj-7-tuple the attacker may obtain kenc(kpk(sk_1),kss_1).
+attacker(kenc(kpk(sk_1),kss_1)).
+
+15. By 13, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+Using the function 5-proj-7-tuple the attacker may obtain exp(g,y_1).
+attacker(exp(g,y_1)).
+
+16. Using the function grantRead the attacker may obtain grantRead.
+attacker(grantRead).
+
+17. By 13, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+Using the function 1-proj-7-tuple the attacker may obtain nS_2.
+attacker(nS_2).
+
+18. By 17, the attacker may know nS_2.
+By 1, the attacker may know idS[].
+By 6, the attacker may know idC[].
+By 16, the attacker may know grantRead.
+By 15, the attacker may know exp(g,y_1).
+By 14, the attacker may know kenc(kpk(sk_1),kss_1).
+Using the function 6-tuple the attacker may obtain (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)).
+attacker((nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))).
+
+19. By 8, the attacker may know (nC_2,idC[],g,kpk(sk_1)).
+By 18, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)).
+Using the function 2-tuple the attacker may obtain ((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))).
+attacker(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+
+20. By 19, the attacker may know ((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))).
+Using the function hash the attacker may obtain hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+attacker(hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+
+21. Using the function lsf the attacker may obtain lsf.
+attacker(lsf).
+
+22. By 3, the attacker may know sk_1.
+By 14, the attacker may know kenc(kpk(sk_1),kss_1).
+Using the function kdec the attacker may obtain kss_1.
+attacker(kss_1).
+
+23. By 15, the attacker may know exp(g,y_1).
+By 22, the attacker may know kss_1.
+Using the function ext the attacker may obtain ext(exp(g,y_1),kss_1).
+attacker(ext(exp(g,y_1),kss_1)).
+
+24. By 23, the attacker may know ext(exp(g,y_1),kss_1).
+By 21, the attacker may know lsf.
+By 20, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+attacker(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+
+25. By 24, the attacker may know kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+By 20, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+Using the function mac the attacker may obtain mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+attacker(mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+
+26. By 8, the attacker may know (nC_2,idC[],g,kpk(sk_1)).
+By 18, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)).
+By 25, the attacker may know mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+By 12, the attacker may know cfb_2.
+Using the function 4-tuple the attacker may obtain ((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2).
+attacker(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)).
+
+27. By 26, the attacker may know ((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2).
+Using the function hash the attacker may obtain hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)).
+attacker(hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))).
+
+28. Using the function lcf the attacker may obtain lcf.
+attacker(lcf).
+
+29. By 23, the attacker may know ext(exp(g,y_1),kss_1).
+By 28, the attacker may know lcf.
+By 20, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+attacker(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+
+30. By 29, the attacker may know kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+By 27, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)).
+Using the function mac the attacker may obtain mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))).
+attacker(mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))).
+
+31. By 12, the attacker may know cfb_2.
+By 30, the attacker may know mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))).
+Using the function 2-tuple the attacker may obtain (cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))).
+attacker((cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))).
+
+32. By 10, the attacker may have the channel up_3.
+By 31, the attacker may have the message (cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))).
+So the attacker may send this message on this channel.
+mess(up_3,(cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))).
+
+33. The entry conns(up_3,dn_3,idE[],idS[]) that may be in a table by 2 may be read at get {56}.
+The message (nC_2,idC[],g,kpk(sk_1)) that may be sent on channel up_3 by 11 may be received at input {34}.
+The message (cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))) that may be sent on channel up_3 by 32 may be received at input {49}.
+So the message senc(kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))))),secS[]) may be sent to the attacker at output {55}.
+attacker(senc(kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))))),secS[])).
+
+34. By 27, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)).
+By 30, the attacker may know mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))).
+Using the function 2-tuple the attacker may obtain (hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))).
+attacker((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))).
+
+35. By 34, the attacker may know (hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))).
+Using the function hash the attacker may obtain hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))).
+attacker(hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))))).
+
+36. Using the function lc2s the attacker may obtain lc2s.
+attacker(lc2s).
+
+37. By 23, the attacker may know ext(exp(g,y_1),kss_1).
+By 36, the attacker may know lc2s.
+By 35, the attacker may know hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))))).
+attacker(kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))))).
+
+38. By 37, the attacker may know kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))))).
+By 33, the attacker may know senc(kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))))),secS[]).
+Using the function sdec the attacker may obtain secS[].
+attacker(secS[]).
+
+39. By 38, attacker(secS[]).
+The goal is reached, represented in the following fact:
+attacker(secS[]).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+in(c, idS) at {58} in copy a_2
+
+new up_2: channel creating up_4 at {59} in copy a_2
+
+new dn_2: channel creating dn_4 at {60} in copy a_2
+
+insert conns(up_4,dn_4,idE,idS) at {61} in copy a_2
+
+out(c, (~M,~M_1)) with ~M = up_4, ~M_1 = dn_4 at {62} in copy a_2
+
+get conns(up_4,dn_4,idE,idS) at {56} in copy a_3
+
+in(up_4, (a_4,idC,g,kpk(a_5))) at {34} in copy a_3
+
+new y: exponent creating y_2 at {37} in copy a_3
+
+new kss: bitstring creating kss_2 at {38} in copy a_3
+
+new nS_1: bitstring creating nS_3 at {39} in copy a_3
+
+event ServerSentSH(idC,idS,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))) at {46} in copy a_3
+
+out(dn_4, (~M_2,~M_3,~M_4,~M_5,~M_6,~M_7,~M_8)) with ~M_2 = nS_3, ~M_3 = idS, ~M_4 = idC, ~M_5 = grantRead, ~M_6 = exp(g,y_2), ~M_7 = kenc(kpk(a_5),kss_2), ~M_8 = mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))) at {47} in copy a_3
+
+out(c, (~M_9,~M_10,~M_11,~M_12,~M_13,~M_14,~M_15)) with ~M_9 = nS_3, ~M_10 = idS, ~M_11 = idC, ~M_12 = grantRead, ~M_13 = exp(g,y_2), ~M_14 = kenc(kpk(a_5),kss_2), ~M_15 = mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))) at {48} in copy a_3
+
+in(up_4, (a_6,mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lcf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7),mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lsf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),a_6))))) with mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lcf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7),mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lsf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),a_6))) = mac(kdf(ext(exp(g,y_2),kss_2),lcf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6))) at {49} in copy a_3
+
+event ServerAccept(idC,idS,kdf(ext(exp(g,y_2),kss_2),lc2s,hash((hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6)),mac(kdf(ext(exp(g,y_2),kss_2),lcf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6))))))) at {53} in copy a_3
+
+out(c, ~M_16) with ~M_16 = senc(kdf(ext(exp(g,y_2),kss_2),lc2s,hash((hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6)),mac(kdf(ext(exp(g,y_2),kss_2),lcf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6)))))),secS) at {55} in copy a_3
+
+The attacker has the message sdec(kdf(ext(~M_6,kdec(a_5,~M_7)),lc2s,hash((hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7),mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lsf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),a_6)),mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lcf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7),mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lsf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),a_6)))))),~M_16) = secS.
+A trace has been found.
+RESULT not attacker(secS[]) is false.
+-- Query inj-event(ServerAccept(idC[],idS[],k_2)) ==> inj-event(ClientCommit(idC[],idS[],k_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 183 rules (62 with conclusion selected). Queue: 44 rules.
+400 rules inserted. Base: 244 rules (70 with conclusion selected). Queue: 57 rules.
+600 rules inserted. Base: 354 rules (77 with conclusion selected). Queue: 20 rules.
+800 rules inserted. Base: 406 rules (90 with conclusion selected). Queue: 6 rules.
+Starting query inj-event(ServerAccept(idC[],idS[],k_2)) ==> inj-event(ClientCommit(idC[],idS[],k_2))
+goal reachable: attacker(cfb_2) && attacker(nC_2) && attacker(sk_1) -> inj-event(ServerAccept(idC[],idS[],kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))))),@occ53_1)
+Abbreviations:
+dn_3 = dn_2[a_1 = idS[],!1 = @sid]
+up_3 = up_2[a_1 = idS[],!1 = @sid]
+y_1 = y[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+kss_1 = kss[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+@occ53_1 = @occ53[finC_1 = mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))),cfb_1 = cfb_2,CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+
+Derivation:
+Abbreviations:
+dn_3 = dn_2[a_1 = idS[],!1 = @sid]
+up_3 = up_2[a_1 = idS[],!1 = @sid]
+y_1 = y[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+kss_1 = kss[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+@occ53_1 = @occ53[finC_1 = mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))),cfb_1 = cfb_2,CH_1 = (nC_2,idC[],g,kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+
+1. The attacker initially knows idS[].
+attacker(idS[]).
+
+2. The message idS[] that the attacker may have by 1 may be received at input {58}.
+So the entry conns(up_3,dn_3,idE[],idS[]) may be inserted in a table at insert {61}.
+table(conns(up_3,dn_3,idE[],idS[])).
+
+3. We assume as hypothesis that
+attacker(sk_1).
+
+4. By 3, the attacker may know sk_1.
+Using the function kpk the attacker may obtain kpk(sk_1).
+attacker(kpk(sk_1)).
+
+5. Using the function g the attacker may obtain g.
+attacker(g).
+
+6. The attacker initially knows idC[].
+attacker(idC[]).
+
+7. We assume as hypothesis that
+attacker(nC_2).
+
+8. By 7, the attacker may know nC_2.
+By 6, the attacker may know idC[].
+By 5, the attacker may know g.
+By 4, the attacker may know kpk(sk_1).
+Using the function 4-tuple the attacker may obtain (nC_2,idC[],g,kpk(sk_1)).
+attacker((nC_2,idC[],g,kpk(sk_1))).
+
+9. The message idS[] that the attacker may have by 1 may be received at input {58}.
+So the message (up_3,dn_3) may be sent to the attacker at output {62}.
+attacker((up_3,dn_3)).
+
+10. By 9, the attacker may know (up_3,dn_3).
+Using the function 1-proj-2-tuple the attacker may obtain up_3.
+attacker(up_3).
+
+11. By 10, the attacker may have the channel up_3.
+By 8, the attacker may have the message (nC_2,idC[],g,kpk(sk_1)).
+So the attacker may send this message on this channel.
+mess(up_3,(nC_2,idC[],g,kpk(sk_1))).
+
+12. We assume as hypothesis that
+attacker(cfb_2).
+
+13. The entry conns(up_3,dn_3,idE[],idS[]) that may be in a table by 2 may be read at get {56}.
+The message (nC_2,idC[],g,kpk(sk_1)) that may be sent on channel up_3 by 11 may be received at input {34}.
+So the message (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))) may be sent to the attacker at output {48}.
+attacker((nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))))).
+
+14. By 13, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+Using the function 6-proj-7-tuple the attacker may obtain kenc(kpk(sk_1),kss_1).
+attacker(kenc(kpk(sk_1),kss_1)).
+
+15. By 13, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+Using the function 5-proj-7-tuple the attacker may obtain exp(g,y_1).
+attacker(exp(g,y_1)).
+
+16. Using the function grantRead the attacker may obtain grantRead.
+attacker(grantRead).
+
+17. By 13, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+Using the function 1-proj-7-tuple the attacker may obtain nS_2.
+attacker(nS_2).
+
+18. By 17, the attacker may know nS_2.
+By 1, the attacker may know idS[].
+By 6, the attacker may know idC[].
+By 16, the attacker may know grantRead.
+By 15, the attacker may know exp(g,y_1).
+By 14, the attacker may know kenc(kpk(sk_1),kss_1).
+Using the function 6-tuple the attacker may obtain (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)).
+attacker((nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))).
+
+19. By 8, the attacker may know (nC_2,idC[],g,kpk(sk_1)).
+By 18, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)).
+Using the function 2-tuple the attacker may obtain ((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))).
+attacker(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+
+20. By 19, the attacker may know ((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))).
+Using the function hash the attacker may obtain hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+attacker(hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+
+21. Using the function lsf the attacker may obtain lsf.
+attacker(lsf).
+
+22. By 3, the attacker may know sk_1.
+By 14, the attacker may know kenc(kpk(sk_1),kss_1).
+Using the function kdec the attacker may obtain kss_1.
+attacker(kss_1).
+
+23. By 15, the attacker may know exp(g,y_1).
+By 22, the attacker may know kss_1.
+Using the function ext the attacker may obtain ext(exp(g,y_1),kss_1).
+attacker(ext(exp(g,y_1),kss_1)).
+
+24. By 23, the attacker may know ext(exp(g,y_1),kss_1).
+By 21, the attacker may know lsf.
+By 20, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+attacker(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+
+25. By 24, the attacker may know kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+By 20, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+Using the function mac the attacker may obtain mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+attacker(mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+
+26. By 8, the attacker may know (nC_2,idC[],g,kpk(sk_1)).
+By 18, the attacker may know (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)).
+By 25, the attacker may know mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+By 12, the attacker may know cfb_2.
+Using the function 4-tuple the attacker may obtain ((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2).
+attacker(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)).
+
+27. By 26, the attacker may know ((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2).
+Using the function hash the attacker may obtain hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)).
+attacker(hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))).
+
+28. Using the function lcf the attacker may obtain lcf.
+attacker(lcf).
+
+29. By 23, the attacker may know ext(exp(g,y_1),kss_1).
+By 28, the attacker may know lcf.
+By 20, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+attacker(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))).
+
+30. By 29, the attacker may know kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))).
+By 27, the attacker may know hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)).
+Using the function mac the attacker may obtain mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))).
+attacker(mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))).
+
+31. By 12, the attacker may know cfb_2.
+By 30, the attacker may know mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))).
+Using the function 2-tuple the attacker may obtain (cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))).
+attacker((cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))).
+
+32. By 10, the attacker may have the channel up_3.
+By 31, the attacker may have the message (cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))).
+So the attacker may send this message on this channel.
+mess(up_3,(cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))).
+
+33. The entry conns(up_3,dn_3,idE[],idS[]) that may be in a table by 2 may be read at get {56}.
+The message (nC_2,idC[],g,kpk(sk_1)) that may be sent on channel up_3 by 11 may be received at input {34}.
+The message (cfb_2,mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)))) that may be sent on channel up_3 by 32 may be received at input {49}.
+So event ServerAccept(idC[],idS[],kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))))) may be executed at {53} in session @sid_1.
+inj-event(ServerAccept(idC[],idS[],kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))))),@occ53_1).
+
+34. By 33, inj-event(ServerAccept(idC[],idS[],kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))))),@occ53_1).
+The goal is reached, represented in the following fact:
+inj-event(ServerAccept(idC[],idS[],kdf(ext(exp(g,y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2)),mac(kdf(ext(exp(g,y_1),kss_1),lcf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(g,y_1),kss_1),lsf,hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],g,kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),cfb_2))))))),@occ53_1).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+in(c, idS) at {58} in copy a_2
+
+new up_2: channel creating up_4 at {59} in copy a_2
+
+new dn_2: channel creating dn_4 at {60} in copy a_2
+
+insert conns(up_4,dn_4,idE,idS) at {61} in copy a_2
+
+out(c, (~M,~M_1)) with ~M = up_4, ~M_1 = dn_4 at {62} in copy a_2
+
+get conns(up_4,dn_4,idE,idS) at {56} in copy a_3
+
+in(up_4, (a_4,idC,g,kpk(a_5))) at {34} in copy a_3
+
+new y: exponent creating y_2 at {37} in copy a_3
+
+new kss: bitstring creating kss_2 at {38} in copy a_3
+
+new nS_1: bitstring creating nS_3 at {39} in copy a_3
+
+event ServerSentSH(idC,idS,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))) at {46} in copy a_3
+
+out(dn_4, (~M_2,~M_3,~M_4,~M_5,~M_6,~M_7,~M_8)) with ~M_2 = nS_3, ~M_3 = idS, ~M_4 = idC, ~M_5 = grantRead, ~M_6 = exp(g,y_2), ~M_7 = kenc(kpk(a_5),kss_2), ~M_8 = mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))) at {47} in copy a_3
+
+out(c, (~M_9,~M_10,~M_11,~M_12,~M_13,~M_14,~M_15)) with ~M_9 = nS_3, ~M_10 = idS, ~M_11 = idC, ~M_12 = grantRead, ~M_13 = exp(g,y_2), ~M_14 = kenc(kpk(a_5),kss_2), ~M_15 = mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))) at {48} in copy a_3
+
+in(up_4, (a_6,mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lcf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7),mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lsf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),a_6))))) with mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lcf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7),mac(kdf(ext(~M_6,kdec(a_5,~M_7)),lsf,hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),hash(((a_4,idC,g,kpk(a_5)),(~M_2,idS,idC,grantRead,~M_6,~M_7)))),a_6))) = mac(kdf(ext(exp(g,y_2),kss_2),lcf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6))) at {49} in copy a_3
+
+event ServerAccept(idC,idS,kdf(ext(exp(g,y_2),kss_2),lc2s,hash((hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6)),mac(kdf(ext(exp(g,y_2),kss_2),lcf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6))))))) at {53} in copy a_3 (goal)
+
+The event ServerAccept(idC,idS,kdf(ext(exp(g,y_2),kss_2),lc2s,hash((hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6)),mac(kdf(ext(exp(g,y_2),kss_2),lcf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2)),mac(kdf(ext(exp(g,y_2),kss_2),lsf,hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),hash(((a_4,idC,g,kpk(a_5)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(a_5),kss_2))))),a_6))))))) is executed at {53} in copy a_3.
+A trace has been found.
+RESULT inj-event(ServerAccept(idC[],idS[],k_2)) ==> inj-event(ClientCommit(idC[],idS[],k_2)) is false.
+RESULT (even event(ServerAccept(idC[],idS[],k_2)) ==> event(ClientCommit(idC[],idS[],k_2)) is false.)
+-- Query inj-event(ClientAccept(idC[],idS[],h,k_2)) ==> inj-event(ServerSentSH(idC[],idS[],h)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 185 rules (64 with conclusion selected). Queue: 39 rules.
+400 rules inserted. Base: 232 rules (70 with conclusion selected). Queue: 60 rules.
+600 rules inserted. Base: 349 rules (82 with conclusion selected). Queue: 14 rules.
+Starting query inj-event(ClientAccept(idC[],idS[],h,k_2)) ==> inj-event(ServerSentSH(idC[],idS[],h))
+goal reachable: attacker(nS_2) && attacker(obsC_1) && attacker(grant_1) && attacker(k_2) -> inj-event(ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))),kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))))),@occ29_1)
+Abbreviations:
+nC_2 = nC[a = idE[],!1 = @sid]
+x_1 = x[a = idE[],!1 = @sid]
+sk_1 = sk[a = idE[],!1 = @sid]
+@occ29_1 = @occ29[finS = mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),ct = kenc(kpk(sk_1),k_2),gy = g,grant = grant_1,obsC = obsC_1,selfS = idS[],nS = nS_2,a = idE[],!1 = @sid]
+
+Derivation:
+Abbreviations:
+nC_2 = nC[a = idE[],!1 = @sid]
+x_1 = x[a = idE[],!1 = @sid]
+sk_1 = sk[a = idE[],!1 = @sid]
+@occ29_1 = @occ29[finS = mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),ct = kenc(kpk(sk_1),k_2),gy = g,grant = grant_1,obsC = obsC_1,selfS = idS[],nS = nS_2,a = idE[],!1 = @sid]
+dn_3 = dn[a = idE[],!1 = @sid]
+up_3 = up[a = idE[],!1 = @sid]
+
+1. The attacker initially knows idE[].
+attacker(idE[]).
+
+2. We assume as hypothesis that
+attacker(k_2).
+
+3. The message idE[] that the attacker may have by 1 may be received at input {3}.
+So the message (nC_2,idC[],exp(g,x_1),kpk(sk_1)) may be sent to the attacker at output {15}.
+attacker((nC_2,idC[],exp(g,x_1),kpk(sk_1))).
+
+4. By 3, the attacker may know (nC_2,idC[],exp(g,x_1),kpk(sk_1)).
+Using the function 4-proj-4-tuple the attacker may obtain kpk(sk_1).
+attacker(kpk(sk_1)).
+
+5. By 4, the attacker may know kpk(sk_1).
+By 2, the attacker may know k_2.
+Using the function kenc the attacker may obtain kenc(kpk(sk_1),k_2).
+attacker(kenc(kpk(sk_1),k_2)).
+
+6. Using the function g the attacker may obtain g.
+attacker(g).
+
+7. We assume as hypothesis that
+attacker(grant_1).
+
+8. We assume as hypothesis that
+attacker(obsC_1).
+
+9. The attacker initially knows idS[].
+attacker(idS[]).
+
+10. We assume as hypothesis that
+attacker(nS_2).
+
+11. By 10, the attacker may know nS_2.
+By 9, the attacker may know idS[].
+By 8, the attacker may know obsC_1.
+By 7, the attacker may know grant_1.
+By 6, the attacker may know g.
+By 5, the attacker may know kenc(kpk(sk_1),k_2).
+Using the function 6-tuple the attacker may obtain (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)).
+attacker((nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))).
+
+12. By 3, the attacker may know (nC_2,idC[],exp(g,x_1),kpk(sk_1)).
+By 11, the attacker may know (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)).
+Using the function 2-tuple the attacker may obtain ((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))).
+attacker(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+
+13. By 12, the attacker may know ((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))).
+Using the function hash the attacker may obtain hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+attacker(hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+
+14. Using the function lsf the attacker may obtain lsf.
+attacker(lsf).
+
+15. By 3, the attacker may know (nC_2,idC[],exp(g,x_1),kpk(sk_1)).
+Using the function 3-proj-4-tuple the attacker may obtain exp(g,x_1).
+attacker(exp(g,x_1)).
+
+16. By 15, the attacker may know exp(g,x_1).
+By 2, the attacker may know k_2.
+Using the function ext the attacker may obtain ext(exp(g,x_1),k_2).
+attacker(ext(exp(g,x_1),k_2)).
+
+17. By 16, the attacker may know ext(exp(g,x_1),k_2).
+By 14, the attacker may know lsf.
+By 13, the attacker may know hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+Using the function kdf the attacker may obtain kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+attacker(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+
+18. By 17, the attacker may know kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+By 13, the attacker may know hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))).
+Using the function mac the attacker may obtain mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+attacker(mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+
+19. By 10, the attacker may know nS_2.
+By 9, the attacker may know idS[].
+By 8, the attacker may know obsC_1.
+By 7, the attacker may know grant_1.
+By 6, the attacker may know g.
+By 5, the attacker may know kenc(kpk(sk_1),k_2).
+By 18, the attacker may know mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))).
+Using the function 7-tuple the attacker may obtain (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+attacker((nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))))).
+
+20. The message idE[] that the attacker may have by 1 may be received at input {3}.
+So the message (up_3,dn_3) may be sent to the attacker at output {8}.
+attacker((up_3,dn_3)).
+
+21. By 20, the attacker may know (up_3,dn_3).
+Using the function 2-proj-2-tuple the attacker may obtain dn_3.
+attacker(dn_3).
+
+22. By 21, the attacker may have the channel dn_3.
+By 19, the attacker may have the message (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))).
+So the attacker may send this message on this channel.
+mess(dn_3,(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))))).
+
+23. The message idE[] that the attacker may have by 1 may be received at input {3}.
+The message (nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))))) that may be sent on channel dn_3 by 22 may be received at input {16}.
+So event ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))),kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))))) may be executed at {29} in session @sid.
+inj-event(ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))),kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))))),@occ29_1).
+
+24. By 23, inj-event(ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))),kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))))),@occ29_1).
+The goal is reached, represented in the following fact:
+inj-event(ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)))),kdf(ext(exp(g,x_1),k_2),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[])),mac(kdf(ext(exp(g,x_1),k_2),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2)),mac(kdf(ext(exp(g,x_1),k_2),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],obsC_1,grant_1,g,kenc(kpk(sk_1),k_2))))),idS[]))))))),@occ29_1).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+in(c, idE) at {3} in copy a_2
+
+new up: channel creating up_4 at {4} in copy a_2
+
+new dn: channel creating dn_4 at {5} in copy a_2
+
+insert conns(up_4,dn_4,idC,idE) at {6} in copy a_2
+
+new x: exponent creating x_2 at {9} in copy a_2
+
+new sk: skey creating sk_2 at {10} in copy a_2
+
+new nC: bitstring creating nC_3 at {11} in copy a_2
+
+out(c, (~M,~M_1)) with ~M = up_4, ~M_1 = dn_4 at {8} in copy a_2
+
+out(up_4, (~M_2,~M_3,~M_4,~M_5)) with ~M_2 = nC_3, ~M_3 = idC, ~M_4 = exp(g,x_2), ~M_5 = kpk(sk_2) at {14} in copy a_2
+
+out(c, (~M_6,~M_7,~M_8,~M_9)) with ~M_6 = nC_3, ~M_7 = idC, ~M_8 = exp(g,x_2), ~M_9 = kpk(sk_2) at {15} in copy a_2
+
+in(dn_4, (a_3,idS,a_4,a_5,g,kenc(~M_5,a_6),mac(kdf(ext(~M_4,a_6),lsf,hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))))) with kenc(~M_5,a_6) = kenc(kpk(sk_2),a_6), mac(kdf(ext(~M_4,a_6),lsf,hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))),hash(((~M_2,idC,~M_4,~M_5),(a_3,idS,a_4,a_5,g,kenc(~M_5,a_6))))) = mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))) at {16} in copy a_2
+
+event ClientCommit(idC,idS,kdf(ext(exp(g,x_2),a_6),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS)),mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))))))) at {26} in copy a_2
+
+out(up_4, (~M_10,~M_11)) with ~M_10 = idS, ~M_11 = mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))) at {27} in copy a_2
+
+out(c, (~M_12,~M_13)) with ~M_12 = idS, ~M_13 = mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))) at {28} in copy a_2
+
+event ClientAccept(idC,idS,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)))),kdf(ext(exp(g,x_2),a_6),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS)),mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))))))) at {29} in copy a_2 (goal)
+
+The event ClientAccept(idC,idS,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)))),kdf(ext(exp(g,x_2),a_6),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS)),mac(kdf(ext(exp(g,x_2),a_6),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6)),mac(kdf(ext(exp(g,x_2),a_6),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(a_3,idS,a_4,a_5,g,kenc(kpk(sk_2),a_6))))),idS))))))) is executed at {29} in copy a_2.
+A trace has been found.
+RESULT inj-event(ClientAccept(idC[],idS[],h,k_2)) ==> inj-event(ServerSentSH(idC[],idS[],h)) is false.
+RESULT (even event(ClientAccept(idC[],idS[],h,k_2)) ==> event(ServerSentSH(idC[],idS[],h)) is false.)
+-- Query event(ServerAccept(x_1,idS[],k_2)) && event(ClientCommit(idC[],y_1,k_2)) ==> x_1 = idC[] && y_1 = idS[] in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 187 rules (64 with conclusion selected). Queue: 50 rules.
+400 rules inserted. Base: 262 rules (72 with conclusion selected). Queue: 64 rules.
+600 rules inserted. Base: 340 rules (74 with conclusion selected). Queue: 37 rules.
+800 rules inserted. Base: 431 rules (94 with conclusion selected). Queue: 6 rules.
+Starting query event(ServerAccept(x_1,idS[],k_2)) && event(ClientCommit(idC[],y_1,k_2)) ==> x_1 = idC[] && y_1 = idS[]
+goal reachable: event(ServerAccept(idC[],idS[],kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))))))) && event(ClientCommit(idC[],idS[],kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[]))))))))
+Abbreviations:
+x_1 = x[a = idS[],!1 = @sid]
+nC_2 = nC[a = idS[],!1 = @sid]
+sk_1 = sk[a = idS[],!1 = @sid]
+dn_3 = dn[a = idS[],!1 = @sid]
+up_3 = up[a = idS[],!1 = @sid]
+y_1 = y[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+kss_1 = kss[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+goal reachable: event(ServerAccept(idC[],idS[],kdf(ext(exp(exp(g,y_1),x_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,y_1),x_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,y_1),x_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,y_1),x_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))))))) && event(ClientCommit(idC[],idS[],kdf(ext(exp(exp(g,y_1),x_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,y_1),x_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,y_1),x_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,y_1),x_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[]))))))))
+Abbreviations:
+nC_2 = nC[a = idE[],!1 = @sid]
+x_1 = x[a = idE[],!1 = @sid]
+sk_1 = sk[a = idE[],!1 = @sid]
+dn_3 = dn_2[a_1 = idS[],!1 = @sid_1]
+up_3 = up_2[a_1 = idS[],!1 = @sid_1]
+y_1 = y[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_2]
+kss_1 = kss[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_2]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idE[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_2]
+RESULT event(ServerAccept(x_1,idS[],k_2)) && event(ClientCommit(idC[],y_1,k_2)) ==> x_1 = idC[] && y_1 = idS[] is true.
+-- Query not event(ClientAccept(idC[],idS[],h,k_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 185 rules (64 with conclusion selected). Queue: 39 rules.
+400 rules inserted. Base: 232 rules (70 with conclusion selected). Queue: 60 rules.
+600 rules inserted. Base: 349 rules (82 with conclusion selected). Queue: 12 rules.
+Starting query not event(ClientAccept(idC[],idS[],h,k_2))
+goal reachable: event(ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))),kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[]))))))))
+Abbreviations:
+nC_2 = nC[a = idS[],!1 = @sid]
+x_1 = x[a = idS[],!1 = @sid]
+sk_1 = sk[a = idS[],!1 = @sid]
+dn_3 = dn[a = idS[],!1 = @sid]
+up_3 = up[a = idS[],!1 = @sid]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+y_1 = y[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+kss_1 = kss[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+
+Derivation:
+Abbreviations:
+nC_2 = nC[a = idS[],!1 = @sid]
+x_1 = x[a = idS[],!1 = @sid]
+sk_1 = sk[a = idS[],!1 = @sid]
+dn_3 = dn[a = idS[],!1 = @sid]
+up_3 = up[a = idS[],!1 = @sid]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+y_1 = y[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+kss_1 = kss[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+
+1. The attacker initially knows idS[].
+attacker(idS[]).
+
+2. The message idS[] that the attacker may have by 1 may be received at input {3}.
+So the entry conns(up_3,dn_3,idC[],idS[]) may be inserted in a table at insert {6}.
+table(conns(up_3,dn_3,idC[],idS[])).
+
+3. The message idS[] that the attacker may have by 1 may be received at input {3}.
+So the message (nC_2,idC[],exp(g,x_1),kpk(sk_1)) may be sent on channel up_3 at output {14}.
+mess(up_3,(nC_2,idC[],exp(g,x_1),kpk(sk_1))).
+
+4. The entry conns(up_3,dn_3,idC[],idS[]) that may be in a table by 2 may be read at get {56}.
+The message (nC_2,idC[],exp(g,x_1),kpk(sk_1)) that may be sent on channel up_3 by 3 may be received at input {34}.
+So the message (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))) may be sent on channel dn_3 at output {47}.
+mess(dn_3,(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))))).
+
+5. The message idS[] that the attacker may have by 1 may be received at input {3}.
+The message (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))) that may be sent on channel dn_3 by 4 may be received at input {16}.
+So event ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))),kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[]))))))) may be executed at {29}.
+event(ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))),kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))))))).
+
+6. By 5, event(ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))),kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))))))).
+The goal is reached, represented in the following fact:
+event(ClientAccept(idC[],idS[],hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))),kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))))))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+in(c, idS) at {3} in copy a_2
+
+new up: channel creating up_4 at {4} in copy a_2
+
+new dn: channel creating dn_4 at {5} in copy a_2
+
+insert conns(up_4,dn_4,idC,idS) at {6} in copy a_2
+
+new x: exponent creating x_2 at {9} in copy a_2
+
+new sk: skey creating sk_2 at {10} in copy a_2
+
+new nC: bitstring creating nC_3 at {11} in copy a_2
+
+get conns(up_4,dn_4,idC,idS) at {56} in copy a_3
+
+out(up_4, (nC_3,idC,exp(g,x_2),kpk(sk_2))) at {14} in copy a_2 received at {34} in copy a_3
+
+new y: exponent creating y_2 at {37} in copy a_3
+
+new kss: bitstring creating kss_2 at {38} in copy a_3
+
+new nS_1: bitstring creating nS_3 at {39} in copy a_3
+
+event ServerSentSH(idC,idS,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))) at {46} in copy a_3
+
+out(c, (~M,~M_1,~M_2,~M_3)) with ~M = nC_3, ~M_1 = idC, ~M_2 = exp(g,x_2), ~M_3 = kpk(sk_2) at {15} in copy a_2
+
+out(dn_4, (nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))))) at {47} in copy a_3 received at {16} in copy a_2
+
+out(c, (~M_4,~M_5,~M_6,~M_7,~M_8,~M_9,~M_10)) with ~M_4 = nS_3, ~M_5 = idS, ~M_6 = idC, ~M_7 = grantRead, ~M_8 = exp(g,y_2), ~M_9 = kenc(kpk(sk_2),kss_2), ~M_10 = mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))) at {48} in copy a_3
+
+event ClientCommit(idC,idS,kdf(ext(exp(exp(g,y_2),x_2),kss_2),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)),mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))))) at {26} in copy a_2
+
+out(up_4, (idS,mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))) at {27} in copy a_2 received at {49} in copy a_3
+
+event ServerAccept(idC,idS,kdf(ext(exp(exp(g,x_2),y_2),kss_2),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)),mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))))) at {53} in copy a_3
+
+out(c, ~M_11) with ~M_11 = senc(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)),mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)))))),secS) at {55} in copy a_3
+
+out(c, (~M_12,~M_13)) with ~M_12 = idS, ~M_13 = mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))) at {28} in copy a_2
+
+event ClientAccept(idC,idS,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)))),kdf(ext(exp(exp(g,y_2),x_2),kss_2),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)),mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))))) at {29} in copy a_2 (goal)
+
+The event ClientAccept(idC,idS,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)))),kdf(ext(exp(exp(g,x_2),y_2),kss_2),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))))) is executed at {29} in copy a_2.
+A trace has been found.
+RESULT not event(ClientAccept(idC[],idS[],h,k_2)) is false.
+-- Query not event(ServerAccept(idC[],idS[],k_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 183 rules (62 with conclusion selected). Queue: 44 rules.
+400 rules inserted. Base: 244 rules (70 with conclusion selected). Queue: 57 rules.
+600 rules inserted. Base: 356 rules (77 with conclusion selected). Queue: 17 rules.
+Starting query not event(ServerAccept(idC[],idS[],k_2))
+goal reachable: event(ServerAccept(idC[],idS[],kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[]))))))))
+Abbreviations:
+x_1 = x[a = idS[],!1 = @sid]
+nC_2 = nC[a = idS[],!1 = @sid]
+sk_1 = sk[a = idS[],!1 = @sid]
+dn_3 = dn[a = idS[],!1 = @sid]
+up_3 = up[a = idS[],!1 = @sid]
+y_1 = y[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+kss_1 = kss[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+
+Derivation:
+Abbreviations:
+x_1 = x[a = idS[],!1 = @sid]
+nC_2 = nC[a = idS[],!1 = @sid]
+sk_1 = sk[a = idS[],!1 = @sid]
+dn_3 = dn[a = idS[],!1 = @sid]
+up_3 = up[a = idS[],!1 = @sid]
+y_1 = y[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+kss_1 = kss[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+nS_2 = nS_1[CH_1 = (nC_2,idC[],exp(g,x_1),kpk(sk_1)),conn_peer = idC[],dn_1 = dn_3,up_1 = up_3,!1 = @sid_1]
+
+1. The attacker initially knows idS[].
+attacker(idS[]).
+
+2. The message idS[] that the attacker may have by 1 may be received at input {3}.
+So the entry conns(up_3,dn_3,idC[],idS[]) may be inserted in a table at insert {6}.
+table(conns(up_3,dn_3,idC[],idS[])).
+
+3. The message idS[] that the attacker may have by 1 may be received at input {3}.
+So the message (nC_2,idC[],exp(g,x_1),kpk(sk_1)) may be sent on channel up_3 at output {14}.
+mess(up_3,(nC_2,idC[],exp(g,x_1),kpk(sk_1))).
+
+4. The entry conns(up_3,dn_3,idC[],idS[]) that may be in a table by 2 may be read at get {56}.
+The message (nC_2,idC[],exp(g,x_1),kpk(sk_1)) that may be sent on channel up_3 by 3 may be received at input {34}.
+So the message (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))) may be sent on channel dn_3 at output {47}.
+mess(dn_3,(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))))).
+
+5. The message idS[] that the attacker may have by 1 may be received at input {3}.
+The message (nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)))))) that may be sent on channel dn_3 by 4 may be received at input {16}.
+So the message (idS[],mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))) may be sent on channel up_3 at output {27}.
+mess(up_3,(idS[],mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[]))))).
+
+6. The entry conns(up_3,dn_3,idC[],idS[]) that may be in a table by 2 may be read at get {56}.
+The message (nC_2,idC[],exp(g,x_1),kpk(sk_1)) that may be sent on channel up_3 by 3 may be received at input {34}.
+The message (idS[],mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))) that may be sent on channel up_3 by 5 may be received at input {49}.
+So event ServerAccept(idC[],idS[],kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[]))))))) may be executed at {53}.
+event(ServerAccept(idC[],idS[],kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))))))).
+
+7. By 6, event(ServerAccept(idC[],idS[],kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))))))).
+The goal is reached, represented in the following fact:
+event(ServerAccept(idC[],idS[],kdf(ext(exp(exp(g,x_1),y_1),kss_1),lc2s,hash((hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lcf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1)),mac(kdf(ext(exp(exp(g,x_1),y_1),kss_1),lsf,hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),hash(((nC_2,idC[],exp(g,x_1),kpk(sk_1)),(nS_2,idS[],idC[],grantRead,exp(g,y_1),kenc(kpk(sk_1),kss_1))))),idS[])))))))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+in(c, idS) at {3} in copy a_2
+
+new up: channel creating up_4 at {4} in copy a_2
+
+new dn: channel creating dn_4 at {5} in copy a_2
+
+insert conns(up_4,dn_4,idC,idS) at {6} in copy a_2
+
+new x: exponent creating x_2 at {9} in copy a_2
+
+new sk: skey creating sk_2 at {10} in copy a_2
+
+new nC: bitstring creating nC_3 at {11} in copy a_2
+
+get conns(up_4,dn_4,idC,idS) at {56} in copy a_3
+
+out(up_4, (nC_3,idC,exp(g,x_2),kpk(sk_2))) at {14} in copy a_2 received at {34} in copy a_3
+
+new y: exponent creating y_2 at {37} in copy a_3
+
+new kss: bitstring creating kss_2 at {38} in copy a_3
+
+new nS_1: bitstring creating nS_3 at {39} in copy a_3
+
+event ServerSentSH(idC,idS,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))) at {46} in copy a_3
+
+out(c, (~M,~M_1,~M_2,~M_3)) with ~M = nC_3, ~M_1 = idC, ~M_2 = exp(g,x_2), ~M_3 = kpk(sk_2) at {15} in copy a_2
+
+out(dn_4, (nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))))) at {47} in copy a_3 received at {16} in copy a_2
+
+out(c, (~M_4,~M_5,~M_6,~M_7,~M_8,~M_9,~M_10)) with ~M_4 = nS_3, ~M_5 = idS, ~M_6 = idC, ~M_7 = grantRead, ~M_8 = exp(g,y_2), ~M_9 = kenc(kpk(sk_2),kss_2), ~M_10 = mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))) at {48} in copy a_3
+
+event ClientCommit(idC,idS,kdf(ext(exp(exp(g,y_2),x_2),kss_2),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)),mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))))) at {26} in copy a_2
+
+out(up_4, (idS,mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))) at {27} in copy a_2 received at {49} in copy a_3
+
+event ServerAccept(idC,idS,kdf(ext(exp(exp(g,x_2),y_2),kss_2),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)),mac(kdf(ext(exp(exp(g,y_2),x_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))))) at {53} in copy a_3 (goal)
+
+The event ServerAccept(idC,idS,kdf(ext(exp(exp(g,x_2),y_2),kss_2),lc2s,hash((hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lcf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2)),mac(kdf(ext(exp(exp(g,x_2),y_2),kss_2),lsf,hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),hash(((nC_3,idC,exp(g,x_2),kpk(sk_2)),(nS_3,idS,idC,grantRead,exp(g,y_2),kenc(kpk(sk_2),kss_2))))),idS))))))) is executed at {53} in copy a_3.
+A trace has been found.
+RESULT not event(ServerAccept(idC[],idS[],k_2)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(secC[]) is false.
+
+Query not attacker(secS[]) is false.
+
+Query inj-event(ServerAccept(idC[],idS[],k_2)) ==> inj-event(ClientCommit(idC[],idS[],k_2)) is false.
+
+Query inj-event(ClientAccept(idC[],idS[],h,k_2)) ==> inj-event(ServerSentSH(idC[],idS[],h)) is false.
+
+Query event(ServerAccept(x_1,idS[],k_2)) && event(ClientCommit(idC[],y_1,k_2)) ==> x_1 = idC[] && y_1 = idS[] is true.
+
+Query not event(ClientAccept(idC[],idS[],h,k_2)) is false.
+
+Query not event(ServerAccept(idC[],idS[],k_2)) is false.
+
+--------------------------------------------------------------
+

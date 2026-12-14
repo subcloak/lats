@@ -1,0 +1,104 @@
+(* Baseline B*: mutual kernel checks + anonymous transcript-bound key exchange, pinned=True *)
+
+free c: channel.
+type ident.
+type skey.
+type pkey.
+type G.
+type exponent.
+
+free idC, idS, idE: ident.
+const grantRead: bitstring.
+const lsf, lcf, lc2s: bitstring.
+
+const g: G [data].
+fun exp(G, exponent): G.
+equation forall x: exponent, y: exponent; exp(exp(g, x), y) = exp(exp(g, y), x).
+
+fun kpk(skey): pkey.
+fun kenc(pkey, bitstring): bitstring.
+reduc forall sk: skey, k: bitstring; kdec(sk, kenc(kpk(sk), k)) = k.
+
+fun ext(G, bitstring): bitstring.
+fun kdf(bitstring, bitstring, bitstring): bitstring.
+fun mac(bitstring, bitstring): bitstring.
+fun hash(bitstring): bitstring.
+fun senc(bitstring, bitstring): bitstring.
+reduc forall k: bitstring, m: bitstring; sdec(k, senc(k, m)) = m.
+
+table conns(channel, channel, ident, ident).
+
+event ClientCommit(ident, ident, bitstring).
+event ClientAccept(ident, ident, bitstring, bitstring).
+event ServerSentSH(ident, ident, bitstring).
+event ServerAccept(ident, ident, bitstring).
+
+free secC, secS: bitstring [private].
+
+(* Q1, Q2: secrecy of session keys between honest parties, from each side *)
+query attacker(secC).
+query attacker(secS).
+(* Q3: a server that accepts the honest client idC was talking to idC, which derived the same key and believes it talks to idS *)
+query k: bitstring; inj-event(ServerAccept(idC, idS, k)) ==> inj-event(ClientCommit(idC, idS, k)).
+(* Q4: a client that accepts the honest server idS saw the same ServerHello idS sent, with idS having observed idC *)
+query h: bitstring, k: bitstring; inj-event(ClientAccept(idC, idS, h, k)) ==> inj-event(ServerSentSH(idC, idS, h)).
+(* Q5: no unknown key share: if server idS and client idC end with the same key, each names the other *)
+query x: ident, y: ident, k: bitstring; event(ServerAccept(x, idS, k)) && event(ClientCommit(idC, y, k)) ==> x = idC && y = idS.
+(* Q6, Q7: sanity, the honest run is reachable (expected result: false) *)
+query h: bitstring, k: bitstring; event(ClientAccept(idC, idS, h, k)).
+query k: bitstring; event(ServerAccept(idC, idS, k)).
+
+let Client(me: ident) =
+  in(c, a: ident);
+  new up: channel; new dn: channel;
+  insert conns(up, dn, me, a);
+  (if a = idE then out(c, (up, dn))) | (
+  if a = idS then
+  new x: exponent; new sk: skey; new nC: bitstring;
+  let gx = exp(g, x) in
+  let CH = (nC, gx, kpk(sk)) in
+  out(up, CH); out(c, CH);
+  in(dn, (nS: bitstring, gy: G, ct: bitstring, finS: bitstring));
+  let SHb = (nS, gy, ct) in
+  let prk = ext(exp(gy, x), kdec(sk, ct)) in
+  let h1 = hash((CH, SHb)) in
+  if finS = mac(kdf(prk, lsf, h1), h1) then
+  let obsS = a in
+  let h2 = hash((CH, SHb, finS)) in
+  let finC = mac(kdf(prk, lcf, h1), h2) in
+  let k = kdf(prk, lc2s, hash((h2, finC))) in
+  event ClientCommit(me, obsS, k);
+  out(up, finC); out(c, finC);
+  event ClientAccept(me, obsS, h1, k);
+  if obsS = idS then out(c, senc(k, secC))).
+
+let Server(me: ident) =
+  get conns(up, dn, conn_peer, =me) in
+  if conn_peer = idC then
+  in(up, CH: bitstring);
+  let (nC: bitstring, gx: G, pkC: pkey) = CH in
+  let peer = conn_peer in
+  new y: exponent; new kss: bitstring; new nS: bitstring;
+  let gy = exp(g, y) in
+  let ct = kenc(pkC, kss) in
+  let prk = ext(exp(gx, y), kss) in
+  let SHb = (nS, gy, ct) in
+  let h1 = hash((CH, SHb)) in
+  let finS = mac(kdf(prk, lsf, h1), h1) in
+  event ServerSentSH(peer, me, h1);
+  out(dn, (nS, gy, ct, finS)); out(c, (nS, gy, ct, finS));
+  in(up, finC: bitstring);
+  let h2 = hash((CH, SHb, finS)) in
+  if finC = mac(kdf(prk, lcf, h1), h2) then
+  let k = kdf(prk, lc2s, hash((h2, finC))) in
+  event ServerAccept(peer, me, k);
+  if peer = idC then out(c, senc(k, secS)).
+
+let AttackerConnects =
+  in(c, a: ident);
+  new up: channel; new dn: channel;
+  insert conns(up, dn, idE, a);
+  out(c, (up, dn)).
+
+process
+  (!Client(idC)) | (!Server(idS)) | (!AttackerConnects)
